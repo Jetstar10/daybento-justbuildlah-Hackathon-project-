@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayBento — Daily Bento OS</title>
+  <style>
+    :root {
+      --bg-0: #090617;
+      --bg-1: #0f132e;
+      --glass: rgba(18, 22, 48, 0.68);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-hi: rgba(255, 255, 255, 0.28);
+      --text: #f8fafc;
+      --muted: #b6c2dc;
+      --dim: #7c8aa8;
+      --cyan: #22d3ee;
+      --violet: #c084fc;
+      --pink: #f472b6;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --coral: #fb7185;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: linear-gradient(160deg, #0b0720 0%, #111638 48%, #0b1c36 100%);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 18px 16px 100px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Aurora Background Orbs & Ambient Sparkles */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, #7c3aed, #ec4899 65%, transparent 80%);
+      top: -140px; left: -120px;
+      animation: drift1 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 560px; height: 560px;
+      background: radial-gradient(circle, #06b6d4, #3b82f6 65%, transparent 80%);
+      top: 10%; right: -160px;
+      animation: drift2 19s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, #f59e0b, #fb7185 60%, transparent 80%);
+      bottom: -140px; left: 28%;
+      opacity: 0.28;
+      animation: drift3 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 60px) scale(1.12); }
+    }
+    @keyframes drift2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, 70px) scale(1.14); }
+    }
+    @keyframes drift3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(70px, -60px) scale(1.08); }
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 14% 22%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(2px 2px at 82% 16%, rgba(103,232,249,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 42% 74%, rgba(253,230,138,0.55), transparent),
+        radial-gradient(2px 2px at 72% 62%, rgba(244,114,182,0.55), transparent),
+        radial-gradient(1.5px 1.5px at 26% 86%, rgba(167,139,250,0.55), transparent),
+        radial-gradient(2px 2px at 91% 82%, rgba(52,211,153,0.55), transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 0.95; }
+    }
+
+    .app-frame { max-width: 1180px; margin: 0 auto; }
+
+    /* Native App Bar */
+    .app-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      background: rgba(18, 22, 48, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 10px 30px rgba(5, 4, 18, 0.35);
+    }
+
+    .brand-cluster { display: flex; align-items: center; gap: 10px; }
+
+    .app-icon {
+      width: 36px; height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6 52%, #06b6d4);
+      display: grid; place-items: center;
+      font-size: 19px;
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35);
+      animation: gentlePop 4s ease-in-out infinite;
+    }
+
+    @keyframes gentlePop {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(-4deg) scale(1.05); }
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 20%, #a5f3fc 65%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+      color: #a5f3fc;
+      background: rgba(14, 116, 144, 0.32);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      padding: 4px 10px; border-radius: 999px;
+    }
+
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.3); }
+    }
+
+    .bar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    .hud-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(30, 35, 72, 0.72);
+      border: 1px solid var(--border);
+      color: #fff; font-size: 12px; font-weight: 700;
+    }
+
+    .hud-pill.btn { cursor: pointer; transition: all 0.16s ease; }
+    .hud-pill.btn:hover { transform: translateY(-2px); border-color: rgba(244, 114, 182, 0.65); background: rgba(236, 72, 153, 0.22); }
+
+    .hud-pill.demo {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.32), rgba(139, 92, 246, 0.32), rgba(6, 182, 212, 0.28));
+      border-color: rgba(244, 114, 182, 0.55);
+      color: #fdf2f8;
+    }
+
+    /* Day Strip */
+    .day-strip {
+      display: flex; align-items: center; gap: 7px;
+      overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+
+    .day-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(20, 24, 54, 0.62);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .day-pill:hover { color: #fff; transform: translateY(-1px); border-color: var(--border-hi); }
+    .day-pill.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.42), rgba(6, 182, 212, 0.34));
+      border-color: rgba(165, 243, 252, 0.72);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.25);
+    }
+
+    /* Spotlight Command Capsule */
+    .command-bar {
+      background: linear-gradient(135deg, rgba(24, 26, 60, 0.78), rgba(16, 28, 56, 0.78));
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      border-radius: 22px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 14px 40px rgba(6, 4, 24, 0.45);
+    }
+
+    .command-row { display: flex; align-items: center; gap: 10px; }
+
+    .mic-btn {
+      width: 46px; height: 46px; border-radius: 15px;
+      border: 1px solid rgba(34, 211, 238, 0.48);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(139, 92, 246, 0.24));
+      color: #a5f3fc; font-size: 20px; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .mic-btn:hover { transform: scale(1.06); box-shadow: 0 0 18px rgba(34, 211, 238, 0.35); }
+    .mic-btn.recording {
+      background: rgba(244, 63, 94, 0.35);
+      border-color: #fb7185; color: #fff;
+      animation: pulseRing 1.1s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.65); }
+      70% { box-shadow: 0 0 0 14px rgba(251, 113, 133, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0); }
+    }
+
+    .cmd-input {
+      flex: 1; background: transparent; border: none; color: #fff;
+      font-size: 15px; font-family: inherit; resize: none;
+      min-height: 40px; max-height: 110px; padding: 8px 4px;
+      outline: none; line-height: 1.4;
+    }
+    .cmd-input::placeholder { color: #8c9bbd; }
+
+    .go-btn {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #06b6d4 100%);
+      background-size: 180% 180%;
+      border: none; color: #fff;
+      font-size: 13.5px; font-weight: 800;
+      padding: 11px 20px; border-radius: 14px;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.42);
+      transition: all 0.2s ease;
+    }
+    .go-btn:hover:not(:disabled) { transform: translateY(-2px); background-position: 100% 0; filter: brightness(1.08); }
+    .go-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .command-sub {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+      margin-top: 9px; padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .chip-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .micro-chip {
+      background: rgba(34, 40, 82, 0.72);
+      border: 1px solid var(--border);
+      color: #e2e8f0; padding: 4px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .micro-chip:hover {
+      border-color: #f472b6; color: #fff;
+      background: rgba(236, 72, 153, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .cmd-tools { display: flex; align-items: center; gap: 6px; }
+
+    /* Mode Switch + 3-Slide Guided Check-In */
+    .mode-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .mode-pills {
+      display: inline-flex; background: rgba(10, 12, 30, 0.78);
+      border: 1px solid var(--border); border-radius: 11px; padding: 3px; gap: 3px;
+    }
+    .mode-pill {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 11.5px; font-weight: 800; padding: 5px 11px;
+      border-radius: 8px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .mode-pill.active {
+      background: linear-gradient(135deg, rgba(236,72,153,0.4), rgba(139,92,246,0.45));
+      color: #fff;
+    }
+    .theme-badge {
+      font-size: 11px; font-weight: 800; color: #fde68a;
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .wizard-box { display: none; animation: tileIn 0.2s ease; }
+    .wizard-box.open { display: block; }
+    .wizard-dots { display: flex; align-items: center; gap: 6px; margin-bottom: 9px; }
+    .w-dot {
+      height: 5px; flex: 1; border-radius: 999px;
+      background: rgba(255,255,255,0.14); transition: background 0.2s ease;
+    }
+    .w-dot.active { background: linear-gradient(90deg, #ec4899, #22d3ee); }
+    .w-label { font-size: 13px; font-weight: 800; color: #f8fafc; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .w-input {
+      width: 100%; background: rgba(8, 12, 30, 0.85);
+      border: 1px solid rgba(167, 139, 250, 0.45); border-radius: 13px;
+      color: #fff; font-size: 14.5px; padding: 11px 13px; outline: none;
+      margin-bottom: 8px;
+    }
+    .w-input:focus { border-color: #22d3ee; box-shadow: 0 0 0 3px rgba(34,211,238,0.18); }
+    .w-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+    .wildcard-pill {
+      margin-top: 7px; display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(244, 114, 182, 0.16); border: 1px solid rgba(244, 114, 182, 0.42);
+      color: #fbcfe8; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 11px;
+    }
+    .opt-letter {
+      display: inline-grid; place-items: center;
+      width: 22px; height: 22px; border-radius: 7px;
+      background: rgba(167, 139, 250, 0.25); color: #e9d5ff;
+      font-size: 11px; font-weight: 900; margin-right: 9px; flex-shrink: 0;
+    }
+
+    .tone-seg {
+      display: inline-flex; background: rgba(10, 12, 30, 0.78);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 2px; gap: 2px;
+    }
+
+    .tone-opt {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 4px 9px;
+      border-radius: 7px; cursor: pointer;
+    }
+    .tone-opt.active { background: linear-gradient(135deg, rgba(139,92,246,0.45), rgba(6,182,212,0.4)); color: #fff; }
+
+    .icon-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(34, 40, 82, 0.75); border: 1px solid var(--border);
+      color: #e2e8f0; font-size: 11.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 10px; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .icon-pill:hover { border-color: var(--cyan); color: #fff; }
+
+    .photo-strip {
+      display: none; align-items: center; gap: 10px;
+      margin-top: 8px; padding: 6px 10px;
+      background: rgba(10, 14, 34, 0.78);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 12px; font-size: 12px; color: #a5f3fc;
+    }
+    .photo-strip img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.52fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .workspace { grid-template-columns: 1fr; } }
+
+    .col-stack { display: flex; flex-direction: column; gap: 15px; }
+
+    .tile {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 34px rgba(5, 4, 20, 0.34);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: tileIn 0.4s ease both;
+    }
+    .tile:hover {
+      border-color: var(--border-hi);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(8, 6, 30, 0.45);
+    }
+
+    @keyframes tileIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tile-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px;
+    }
+
+    .tile-title {
+      font-size: 14px; font-weight: 800;
+      display: flex; align-items: center; gap: 7px; color: #fff;
+    }
+
+    .mini-btn {
+      background: rgba(34, 40, 82, 0.85);
+      border: 1px solid var(--border);
+      color: #e2e8f0; font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 10px; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mini-btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
+
+    .mini-btn.accent {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.28));
+      border-color: rgba(216, 180, 254, 0.5);
+      color: #fdf4ff;
+    }
+
+    /* Jewel-Toned Hero Tile */
+    .hero-tile {
+      background: linear-gradient(135deg, rgba(49, 46, 129, 0.78) 0%, rgba(19, 78, 94, 0.74) 55%, rgba(88, 28, 135, 0.72) 100%);
+      border-color: rgba(165, 243, 252, 0.36);
+      display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center;
+    }
+    @media (max-width: 540px) { .hero-tile { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+
+    .ring-wrap { position: relative; width: 96px; height: 96px; display: grid; place-items: center; }
+    .ring-wrap svg { transform: rotate(-90deg); filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.4)); }
+    .ring-center { position: absolute; display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+    .ring-emoji { font-size: 26px; animation: gentlePop 3.5s ease-in-out infinite; }
+    .ring-pct { font-size: 12.5px; font-weight: 900; color: #a5f3fc; margin-top: 2px; }
+
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .chip-badge {
+      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: rgba(10, 12, 30, 0.55); border: 1px solid var(--border); color: #fff;
+    }
+    .energy-low { color: #fde68a; border-color: rgba(251, 191, 36, 0.55); }
+    .energy-medium { color: #67e8f9; border-color: rgba(34, 211, 238, 0.55); }
+    .energy-high { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.55); }
+
+    .hero-summary { font-size: 15.5px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .hero-quest { font-size: 12.5px; color: #fde68a; font-weight: 700; }
+
+    /* Two-Up Row: Emerald Fuel + Warm Amber-Rose TIL */
+    .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    @media (max-width: 640px) { .two-up { grid-template-columns: 1fr; } }
+
+    .fuel-tile {
+      background: linear-gradient(155deg, rgba(6, 78, 59, 0.58), rgba(15, 28, 56, 0.78));
+      border-color: rgba(52, 211, 153, 0.34);
+    }
+
+    .fuel-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .fuel-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(8, 20, 32, 0.74);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      padding: 6px 9px 6px 11px; border-radius: 13px;
+      font-size: 12.5px; font-weight: 700;
+      transition: transform 0.14s ease;
+    }
+    .fuel-chip:hover { transform: translateY(-1px); border-color: #6ee7b7; }
+
+    .fuel-tag { font-size: 9.5px; color: #6ee7b7; text-transform: uppercase; font-weight: 800; }
+
+    .del-x {
+      background: rgba(255, 255, 255, 0.08);
+      border: none; color: #cbd5e1;
+      width: 18px; height: 18px; border-radius: 999px;
+      font-size: 11px; font-weight: 800;
+      display: grid; place-items: center;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .del-x:hover { background: rgba(244, 63, 94, 0.55); color: #fff; }
+
+    .til-tile {
+      background: linear-gradient(155deg, rgba(120, 53, 15, 0.52), rgba(88, 28, 135, 0.58));
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+
+    .til-topic { font-size: 14.5px; font-weight: 800; color: #fde68a; margin-bottom: 4px; }
+    .til-text { font-size: 12.5px; color: #f8fafc; }
+
+    .inline-form { display: none; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .inline-form.open { display: flex; }
+
+    .mini-input, .mini-select {
+      background: rgba(9, 12, 28, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #fff; border-radius: 10px; padding: 6px 9px;
+      font-size: 12px; outline: none;
+    }
+    .mini-input { flex: 1; min-width: 110px; }
+
+    /* Action Board */
+    .board-tile {
+      background: linear-gradient(160deg, rgba(22, 26, 62, 0.78), rgba(14, 24, 52, 0.78));
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+    .ftab {
+      background: rgba(10, 14, 34, 0.65);
+      border: 1px solid var(--border); color: var(--muted);
+      font-size: 11.5px; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .ftab.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.42), rgba(168, 85, 247, 0.38));
+      border-color: rgba(196, 181, 253, 0.75); color: #fff;
+    }
+
+    .task-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .task-row {
+      background: rgba(10, 14, 34, 0.68);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 13px;
+      transition: all 0.16s ease;
+    }
+    .task-row:hover { border-color: rgba(167, 139, 250, 0.5); transform: translateX(2px); }
+    .task-row.done { opacity: 0.55; border-color: rgba(52, 211, 153, 0.32); }
+
+    .task-top { display: flex; align-items: flex-start; gap: 11px; }
+
+    .chk {
+      width: 23px; height: 23px; border-radius: 8px;
+      border: 2px solid #818cf8; background: transparent;
+      color: #060913; font-size: 13px; font-weight: 900;
+      display: grid; place-items: center; cursor: pointer;
+      flex-shrink: 0; margin-top: 1px;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+    }
+    .chk:active { transform: scale(0.85); }
+    .task-row.done .chk { background: var(--emerald); border-color: var(--emerald); transform: scale(1.06); }
+
+    .task-main { flex: 1; min-width: 0; }
+    .task-name { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .task-row.done .task-name { text-decoration: line-through; color: var(--muted); }
+
+    .task-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+    .tpill {
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(34, 40, 82, 0.85); color: #e2e8f0; border: 1px solid var(--border);
+    }
+    .tpill.bucket-btn { cursor: pointer; background: rgba(99, 102, 241, 0.24); border-color: rgba(165, 180, 252, 0.45); }
+    .tpill.bucket-btn:hover { background: rgba(99, 102, 241, 0.45); }
+    .tpill.xp { color: #fde68a; border-color: rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.14); }
+
+    .micro-box {
+      margin-top: 9px; padding: 9px 11px; border-radius: 12px;
+      background: rgba(46, 16, 101, 0.45);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      font-size: 12px;
+    }
+    .micro-step { display: flex; align-items: center; gap: 7px; margin-top: 5px; cursor: pointer; }
+    .micro-step.checked { text-decoration: line-through; color: var(--muted); }
+
+    /* Side Deck: Vibrant Pocket Bento Buddy */
+    .buddy-tile {
+      background: linear-gradient(155deg, rgba(14, 116, 144, 0.56), rgba(49, 46, 129, 0.72));
+      border-color: rgba(34, 211, 238, 0.42);
+    }
+
+    .buddy-stage { display: flex; align-items: center; gap: 14px; padding: 4px 0 8px; }
+
+    .buddy-svg-wrap {
+      width: 90px; height: 90px; display: grid; place-items: center;
+      animation: floatBuddy 2.8s ease-in-out infinite;
+      flex-shrink: 0; cursor: pointer;
+    }
+    @keyframes floatBuddy {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    .buddy-stats { flex: 1; }
+    .buddy-name { font-size: 15px; font-weight: 900; color: #fff; }
+    .buddy-mood { font-size: 11.5px; color: #a5f3fc; font-weight: 700; margin-bottom: 8px; }
+    .meter-row { display: flex; align-items: center; gap: 7px; font-size: 11px; margin-bottom: 5px; }
+    .meter-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(10, 14, 34, 0.8); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .game-box {
+      display: none; margin-top: 10px; border-radius: 16px; overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.5); background: #060918;
+    }
+    .game-box.open { display: block; }
+    .game-hud {
+      display: flex; justify-content: space-between; padding: 7px 11px;
+      font-size: 11.5px; font-weight: 800; background: rgba(18, 24, 54, 0.95); color: #fde68a;
+    }
+    #catchCanvas { display: block; width: 100%; height: 190px; cursor: crosshair; touch-action: none; }
+
+    /* Mochi Study Chatbox */
+    .mochi-chat {
+      display: none;
+      margin-top: 10px;
+      background: rgba(7, 10, 26, 0.78);
+      border: 1px solid rgba(165, 243, 252, 0.32);
+      border-radius: 16px;
+      padding: 10px;
+      animation: tileIn 0.2s ease;
+    }
+    .mochi-chat.open { display: block; }
+    .chat-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .chat-log {
+      max-height: 210px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 7px;
+      margin-bottom: 8px; padding-right: 3px;
+    }
+    .bubble {
+      font-size: 12px; line-height: 1.45;
+      padding: 8px 10px; border-radius: 12px;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .bubble.user {
+      align-self: flex-end; max-width: 88%;
+      background: linear-gradient(135deg, rgba(139,92,246,0.45), rgba(59,130,246,0.4));
+      border: 1px solid rgba(196,181,253,0.4); color: #fff;
+    }
+    .bubble.mochi {
+      align-self: flex-start; max-width: 94%;
+      background: rgba(18, 28, 56, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.28); color: #f1f5f9;
+    }
+    .chat-input-row { display: flex; gap: 6px; }
+
+    /* Mochi Boutique Grid */
+    .shop-section { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #a5f3fc; margin: 12px 0 7px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .shop-card {
+      background: rgba(10, 14, 34, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .shop-card.equipped { border-color: rgba(52, 211, 153, 0.65); background: rgba(6, 78, 59, 0.28); }
+
+    /* Mochi Insights & Monthly Consolidation */
+    .insights-tile {
+      background: linear-gradient(155deg, rgba(17, 24, 64, 0.8), rgba(12, 42, 62, 0.78));
+      border-color: rgba(56, 189, 248, 0.34);
+    }
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px;
+    }
+    .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 4px; }
+    .svg-chart-wrap {
+      width: 100%; background: rgba(7, 10, 26, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px; padding: 10px 8px 6px;
+    }
+    .month-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .month-kpis {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    @media (max-width: 560px) { .month-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .mkpi {
+      background: rgba(7, 10, 26, 0.68); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 6px; text-align: center;
+    }
+    .mkpi-val { font-size: 14.5px; font-weight: 900; color: #fff; }
+    .mkpi-lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+    }
+    .cal-head {
+      text-align: center; font-size: 10px; font-weight: 800; color: var(--dim); padding-bottom: 3px;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1; border-radius: 10px;
+      background: rgba(10, 14, 34, 0.55); border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: var(--dim);
+      cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .cal-cell:hover { transform: scale(1.06); border-color: #67e8f9; }
+    .cal-cell.lvl-1 { background: rgba(99, 102, 241, 0.34); color: #e0e7ff; border-color: rgba(129, 140, 248, 0.45); }
+    .cal-cell.lvl-2 { background: rgba(6, 182, 212, 0.38); color: #ecfeff; border-color: rgba(34, 211, 238, 0.55); }
+    .cal-cell.lvl-3 { background: linear-gradient(135deg, rgba(16,185,129,0.52), rgba(34,211,238,0.45)); color: #fff; border-color: rgba(110, 231, 183, 0.72); }
+    .cal-cell.selected { box-shadow: 0 0 0 2px #fde68a; }
+
+    /* Side Deck: Crisp Arcade Spin-the-Task Wheel */
+    .wheel-tile {
+      background: linear-gradient(155deg, rgba(88, 28, 135, 0.62), rgba(157, 23, 77, 0.45));
+      border-color: rgba(244, 114, 182, 0.45);
+    }
+
+    .wheel-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+    .wheel-wrap {
+      position: relative; width: 224px; height: 224px;
+      display: grid; place-items: center;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
+    }
+
+    .wheel-pointer {
+      position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 10px solid transparent; border-right: 10px solid transparent;
+      border-top: 18px solid #fde68a;
+      filter: drop-shadow(0 3px 8px rgba(251, 191, 36, 0.85));
+      z-index: 3;
+    }
+
+    .wheel-legend {
+      width: 100%;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+
+    .legend-item {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(10, 12, 30, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px; padding: 6px 9px;
+      font-size: 12px; font-weight: 700; color: #f8fafc;
+    }
+
+    .legend-num {
+      width: 20px; height: 20px; border-radius: 7px;
+      display: grid; place-items: center;
+      font-size: 11px; font-weight: 900; color: #fff; flex-shrink: 0;
+    }
+
+    .sprint-card {
+      display: none; width: 100%;
+      background: rgba(8, 14, 32, 0.86);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      border-radius: 15px; padding: 12px; text-align: center;
+    }
+    .sprint-card.open { display: block; animation: tileIn 0.25s ease; }
+    .sprint-task { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .sprint-clock { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; color: #6ee7b7; margin-bottom: 8px; }
+
+    /* Side Deck: Holographic DayBento Wrapped Effort Card */
+    .wrapped-tile {
+      background: linear-gradient(145deg, #2e1065 0%, #1d4ed8 46%, #0e7490 100%);
+      border: 1px solid rgba(165, 243, 252, 0.5);
+      position: relative; overflow: hidden;
+    }
+
+    .wrapped-tile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.14) 50%, transparent 75%);
+      transform: translateX(-100%);
+      animation: foilSweep 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes foilSweep {
+      0%, 60% { transform: translateX(-100%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .poster-preview {
+      background: rgba(7, 10, 26, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
+      position: relative; z-index: 1;
+    }
+
+    .poster-kicker {
+      display: flex; justify-content: space-between;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.09em;
+      text-transform: uppercase; color: #a5f3fc; margin-bottom: 8px;
+    }
+
+    .poster-big { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .poster-score {
+      font-size: 32px; font-weight: 900; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff, #67e8f9, #fde68a);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1;
+    }
+
+    .poster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .p-stat { background: rgba(18, 24, 54, 0.78); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 11px; padding: 7px 6px; text-align: center; }
+    .p-val { font-size: 14px; font-weight: 900; color: #fff; }
+    .p-lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+
+    .poster-quote {
+      font-size: 11.5px; color: #fde68a;
+      background: rgba(251, 191, 36, 0.12);
+      border-left: 3px solid var(--amber);
+      padding: 6px 9px; border-radius: 8px;
+    }
+
+    .download-btn {
+      width: 100%; position: relative; z-index: 1;
+      background: linear-gradient(135deg, #f472b6, #8b5cf6 52%, #06b6d4);
+      border: none; color: #fff;
+      font-size: 13px; font-weight: 800;
+      padding: 11px 14px; border-radius: 13px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+      transition: all 0.16s ease;
+    }
+    .download-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    /* Welcome */
+    .welcome-card {
+      text-align: center; padding: 40px 22px;
+      border: 1px dashed rgba(167, 139, 250, 0.45);
+      border-radius: var(--radius);
+      background: rgba(20, 22, 54, 0.55);
+      backdrop-filter: blur(14px);
+    }
+    .welcome-emoji { font-size: 46px; margin-bottom: 10px; animation: floatBuddy 3s ease-in-out infinite; }
+    .welcome-title { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+    .welcome-sub { font-size: 13px; color: var(--muted); max-width: 420px; margin: 0 auto 16px; }
+
+    /* Floating Bottom Dock */
+    .dock {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 5px;
+      padding: 7px 11px;
+      background: rgba(14, 16, 40, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      backdrop-filter: blur(22px);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
+      z-index: 45; max-width: calc(100vw - 24px); overflow-x: auto;
+    }
+    .dock-item {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: transparent; border: 1px solid transparent;
+      color: #e2e8f0; font-size: 12px; font-weight: 700;
+      padding: 7px 11px; border-radius: 14px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .dock-item:hover {
+      background: linear-gradient(135deg, rgba(139,92,246,0.34), rgba(6,182,212,0.28));
+      border-color: rgba(165, 243, 252, 0.45); color: #fff;
+      transform: translateY(-3px) scale(1.03);
+    }
+    .dock-sep { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.16); }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(6, 5, 20, 0.8);
+      backdrop-filter: blur(10px); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 84vh; overflow-y: auto;
+      background: linear-gradient(160deg, #14173a, #0e1a36);
+      border: 1px solid rgba(192, 132, 252, 0.48);
+      border-radius: 24px; padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      animation: tileIn 0.22s ease;
+    }
+
+    .quiz-opt {
+      width: 100%; text-align: left;
+      background: rgba(18, 24, 54, 0.85);
+      border: 1px solid var(--border); color: #fff;
+      padding: 12px 14px; border-radius: 13px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      margin-top: 8px; transition: all 0.14s ease;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--cyan); background: rgba(34, 211, 238, 0.18); transform: translateX(3px); }
+    .quiz-opt.correct { border-color: var(--emerald); background: rgba(16, 185, 129, 0.28); }
+    .quiz-opt.wrong { border-color: var(--coral); background: rgba(244, 63, 94, 0.26); }
+
+    .jar-row {
+      background: rgba(10, 14, 34, 0.74); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px 13px; margin-top: 9px;
+    }
+
+    /* Toast & Confetti */
+    .toast {
+      position: fixed; top: 18px; right: 18px;
+      background: #14173a; border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #ecfdf5; padding: 10px 16px; border-radius: 14px;
+      font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0; transform: translateY(-10px); pointer-events: none;
+      transition: all 0.2s ease; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: rgba(251, 113, 133, 0.65); color: #ffe4e6; }
+
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
+    .empty-note { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="aurora-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="sparkles"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-frame">
+    <!-- Native App Bar -->
+    <header class="app-bar">
+      <div class="brand-cluster">
+        <div class="app-icon">🍙</div>
+        <div class="brand-name">DayBento</div>
+        <div class="status-pill"><span class="dot"></span>__BADGE_TEXT__</div>
+      </div>
+      <div class="bar-right">
+        <button class="hud-pill btn" onclick="toggleSound()" id="soundBtn" title="Toggle UI sounds">🔊</button>
+        <div class="hud-pill" id="streakChip">🔥 0d</div>
+        <div class="hud-pill" id="levelChip">⭐ Lv 1 · 0 XP</div>
+        <button class="hud-pill btn" onclick="openShopModal()" id="coinChip" style="color:#fde68a;">🪙 0</button>
+        <button class="hud-pill btn" onclick="openJarModal()" id="jarChip">💡 0</button>
+        <button class="hud-pill btn demo" onclick="loadSampleDemo()">✨ 3-Day Demo</button>
+      </div>
+    </header>
+
+    <!-- 7-Day Horizontal Strip -->
+    <div class="day-strip" id="dayStrip"></div>
+
+    <!-- Spotlight Command Capsule (Quick Dump OR 3-Slide Check-In) -->
+    <section class="command-bar">
+      <div class="mode-bar">
+        <div class="mode-pills" role="tablist">
+          <button class="mode-pill active" id="modeQuickBtn" onclick="setCaptureMode('quick')">⚡ Quick Dump</button>
+          <button class="mode-pill" id="modeWizardBtn" onclick="setCaptureMode('wizard')">✨ 3-Slide Check-In</button>
+        </div>
+        <span class="theme-badge" id="dailyThemeBadge">🎨 Daily Vibe</span>
+      </div>
+
+      <!-- Mode A: Quick Dump -->
+      <div id="quickModeBox">
+        <div class="command-row">
+          <button class="mic-btn" id="micBtn" type="button" title="1-Tap Voice Brain-Dump" onclick="toggleVoice()">🎙️</button>
+          <textarea
+            id="journalInput"
+            class="cmd-input"
+            rows="1"
+            maxlength="2000"
+            placeholder="Tap 🎙️ or drop 15 words: what you ate, learned, mood, or need to do..."
+          ></textarea>
+          <button class="go-btn" id="organizeBtn" onclick="organizeDay()">Go →</button>
+        </div>
+      </div>
+
+      <!-- Mode B: 3-Slide Type & Enter Check-In -->
+      <div id="wizardModeBox" class="wizard-box">
+        <div class="wizard-dots">
+          <div class="w-dot active" id="wDot0"></div>
+          <div class="w-dot" id="wDot1"></div>
+          <div class="w-dot" id="wDot2"></div>
+        </div>
+
+        <div id="wSlide0">
+          <div class="w-label"><span>1/3 · 🍽️ Mood &amp; Fuel</span><span class="empty-note">Press Enter →</span></div>
+          <input class="w-input" id="wFuelInput" placeholder="e.g. feeling upbeat, had iced matcha + nasi lemak" onkeydown="if(event.key==='Enter'){event.preventDefault(); goWizardSlide(1);}" />
+        </div>
+
+        <div id="wSlide1" style="display:none;">
+          <div class="w-label"><span>2/3 · 💡 Today I Learned (Optional)</span><span class="empty-note">Enter to continue →</span></div>
+          <input class="w-input" id="wTilInput" placeholder="e.g. learned Cloud Run needs 0.0.0.0 and stateless design" onkeydown="if(event.key==='Enter'){event.preventDefault(); goWizardSlide(2);}" />
+        </div>
+
+        <div id="wSlide2" style="display:none;">
+          <div class="w-label">
+            <span>3/3 · 🎯 Tasks &amp; Daily Wildcard</span>
+            <button class="mini-btn" type="button" onclick="rerollWildcard()">🎲 Reroll Prompt</button>
+          </div>
+          <input class="w-input" id="wTasksInput" placeholder="Tasks: finish pitch deck, deploy app, drink water" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitWizard();}" />
+          <input class="w-input" id="wWildcardInput" placeholder="Today's Wildcard..." onkeydown="if(event.key==='Enter'){event.preventDefault(); submitWizard();}" />
+        </div>
+
+        <div class="w-nav">
+          <button class="mini-btn" id="wBackBtn" type="button" onclick="goWizardSlide(wizardStep - 1)" style="visibility:hidden;">← Back</button>
+          <button class="go-btn" id="wNextBtn" type="button" onclick="nextOrSubmitWizard()">Next →</button>
+        </div>
+      </div>
+
+      <div class="command-sub">
+        <div class="chip-strip">
+          <button class="micro-chip" type="button" onclick="appendToken('☕ coffee')">☕ Coffee</button>
+          <button class="micro-chip" type="button" onclick="appendToken('🍜 ate: ')">🍜 Ate</button>
+          <button class="micro-chip" type="button" onclick="appendToken('💡 learned: ')">💡 TIL</button>
+          <button class="micro-chip" type="button" onclick="appendToken('😴 low energy')">😴 Low</button>
+          <button class="micro-chip" type="button" onclick="appendToken('🔥 locked in')">🔥 Focus</button>
+          <button class="micro-chip" type="button" onclick="appendToken('🎯 todo: ')">🎯 Todo</button>
+        </div>
+        <div class="cmd-tools">
+          <div class="tone-seg" role="group" aria-label="Tone">
+            <button class="tone-opt active" data-tone="playful" onclick="setTone('playful')">✨</button>
+            <button class="tone-opt" data-tone="calm" onclick="setTone('calm')">🌿</button>
+            <button class="tone-opt" data-tone="coach" onclick="setTone('coach')">⚡</button>
+          </div>
+          <label class="icon-pill" for="photoInput">📷 Snap</label>
+          <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)" />
+        </div>
+      </div>
+
+      <div class="photo-strip" id="photoPreview">
+        <img id="photoThumb" alt="Photo preview" />
+        <span id="photoName">Photo ready</span>
+        <button class="mini-btn" type="button" onclick="clearPhoto()">✕</button>
+      </div>
+    </section>
+
+    <!-- Main Asymmetric Bento Workspace -->
+    <main class="workspace">
+      <!-- LEFT COLUMN -->
+      <div class="col-stack">
+        <div id="welcomeState" class="welcome-card">
+          <div class="welcome-emoji">🍙✨</div>
+          <div class="welcome-title">Your Day, Neatly Packed.</div>
+          <div class="welcome-sub">Tap 🎙️ to speak, type a few casual words above, or load the 3-Day Demo to explore Fuel, Knowledge Jar, Mochi Buddy &amp; Focus Wheel.</div>
+          <button class="go-btn" onclick="loadSampleDemo()">✨ Load 3-Day Demo</button>
+        </div>
+
+        <div id="dayContent" style="display:none;" class="col-stack">
+          <!-- Hero Effort & Vibe Tile -->
+          <div class="tile hero-tile">
+            <div class="ring-wrap">
+              <svg width="96" height="96" viewBox="0 0 96 96">
+                <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="8"></circle>
+                <circle id="effortArc" cx="48" cy="48" r="40" fill="none" stroke="url(#ringGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"></circle>
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f472b6"></stop>
+                    <stop offset="50%" stop-color="#22d3ee"></stop>
+                    <stop offset="100%" stop-color="#34d399"></stop>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="ring-center">
+                <span class="ring-emoji" id="moodEmoji">✨</span>
+                <span class="ring-pct" id="effortPct">0%</span>
+              </div>
+            </div>
+            <div>
+              <div class="hero-meta">
+                <span class="chip-badge" id="moodBadge">Focused</span>
+                <span class="chip-badge" id="energyBadge">⚡ Medium</span>
+                <span class="chip-badge" id="dailyXpBadge">0 / 0 XP</span>
+              </div>
+              <div class="hero-summary" id="summaryText"></div>
+              <div class="hero-quest" id="questLine"></div>
+              <div id="wildcardDisplay"></div>
+            </div>
+          </div>
+
+          <!-- Two-Up: Fuel + TIL Spark -->
+          <div class="two-up">
+            <div class="tile fuel-tile">
+              <div class="tile-head">
+                <div class="tile-title">🍽️ Fuel</div>
+                <button class="mini-btn" onclick="toggleForm('foodForm')">+ Log</button>
+              </div>
+              <div class="fuel-pills" id="foodList"></div>
+              <div class="inline-form" id="foodForm">
+                <select class="mini-select" id="foodSlot">
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch" selected>Lunch</option>
+                  <option value="dinner">Dinner</option>
+                  <option value="snack">Snack</option>
+                  <option value="drink">Drink</option>
+                </select>
+                <input class="mini-input" id="foodItemInput" placeholder="Matcha, nasi lemak..." />
+                <button class="mini-btn accent" onclick="addManualFood()">Add</button>
+              </div>
+            </div>
+
+            <div class="tile til-tile">
+              <div class="tile-head">
+                <div class="tile-title">💡 Today I Learned</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button class="mini-btn" onclick="deepenCurrentTil()" title="Ask Mochi to expand into crisp study points">💬 Deepen</button>
+                  <button class="mini-btn accent" onclick="openQuizModal()">🧠 30s Quiz</button>
+                  <button class="mini-btn" onclick="toggleForm('tilForm')">+</button>
+                </div>
+              </div>
+              <div id="tilContent"></div>
+              <div class="inline-form" id="tilForm">
+                <input class="mini-input" id="tilTopicInput" placeholder="Topic" />
+                <input class="mini-input" id="tilTakeawayInput" placeholder="1-line spark..." />
+                <button class="mini-btn accent" onclick="saveManualTil()">Save</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Board -->
+          <div class="tile board-tile">
+            <div class="tile-head">
+              <div class="tile-title">✅ Action Board</div>
+              <div style="display:flex;gap:6px;">
+                <button class="mini-btn" onclick="toggleForm('taskForm')">+ Task</button>
+                <button class="mini-btn" onclick="carryOverUnfinished()">🌙 Carry Over</button>
+              </div>
+            </div>
+
+            <div class="inline-form" id="taskForm" style="margin-bottom:10px;">
+              <input class="mini-input" id="newTaskInput" placeholder="Quick task..." />
+              <select class="mini-select" id="newTaskBucket">
+                <option value="must_do">🎯 Must-Do</option>
+                <option value="quick_win">⚡ Quick Win</option>
+                <option value="later">🌙 Later</option>
+              </select>
+              <button class="mini-btn accent" onclick="addManualTask()">Add</button>
+            </div>
+
+            <div class="filter-tabs" id="filterTabs">
+              <button class="ftab active" data-filter="all" onclick="setFilter('all')">All</button>
+              <button class="ftab" data-filter="must_do" onclick="setFilter('must_do')">🎯 Must-Do</button>
+              <button class="ftab" data-filter="quick_win" onclick="setFilter('quick_win')">⚡ Quick Wins</button>
+              <button class="ftab" data-filter="later" onclick="setFilter('later')">🌙 Later</button>
+            </div>
+
+            <div class="task-list" id="actionBoard"></div>
+          </div>
+
+          <!-- Mochi Progress, Mood & Health Visualizer (7-Day Graph + Monthly Consolidation) -->
+          <div class="tile insights-tile" id="insightsTile">
+            <div class="tile-head">
+              <div class="tile-title">📊 Mochi Progress, Mood &amp; Health</div>
+              <div class="mode-pills">
+                <button class="mode-pill active" id="tab7dBtn" onclick="setInsightsTab('7d')">📈 7 Days</button>
+                <button class="mode-pill" id="tabMonthBtn" onclick="setInsightsTab('month')">🗓️ Monthly</button>
+              </div>
+            </div>
+
+            <div id="insights7dBox">
+              <div class="chart-legend">
+                <span><span class="leg-dot" style="background:#22d3ee;"></span>Task Progress %</span>
+                <span><span class="leg-dot" style="background:#34d399;"></span>Health &amp; Fuel %</span>
+                <span>✨ Mood emoji on top · click a day to jump</span>
+              </div>
+              <div class="svg-chart-wrap" id="sevenDayChart"></div>
+            </div>
+
+            <div id="insightsMonthBox" style="display:none;">
+              <div class="month-bar">
+                <button class="mini-btn" onclick="shiftInsightsMonth(-1)">◀ Prev</button>
+                <strong id="monthLabel" style="font-size:13.5px;color:#fde68a;">December 2026</strong>
+                <button class="mini-btn" onclick="shiftInsightsMonth(1)">Next ▶</button>
+              </div>
+              <div class="month-kpis" id="monthKpis"></div>
+              <div class="cal-grid" id="monthGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Play & Effort Side Deck -->
+      <aside class="col-stack">
+        <!-- 1. Pocket Bento Buddy + Study Assistant Chat + Boutique + 20s Catch Game -->
+        <div class="tile buddy-tile">
+          <div class="tile-head">
+            <div class="tile-title">🍙 Mochi Buddy</div>
+            <div style="display:flex;gap:5px;">
+              <button class="mini-btn accent" onclick="toggleMochiChat()" id="chatToggleBtn">💬 Ask</button>
+              <button class="mini-btn" onclick="openShopModal()">🛍️ Shop</button>
+              <button class="mini-btn" id="playGameBtn" onclick="toggleMiniGame()">🎮 Catch</button>
+            </div>
+          </div>
+          <div class="buddy-stage">
+            <div class="buddy-svg-wrap" id="buddySvg" onclick="petBuddy()" title="Tap Mochi!"></div>
+            <div class="buddy-stats">
+              <div class="buddy-name" id="buddyName">Mochi · Lv 1</div>
+              <div class="buddy-mood" id="buddyMoodText">Ready for wins!</div>
+              <div class="meter-row">
+                <span>🍽️</span>
+                <div class="meter-track"><div class="meter-fill" id="fuelMeter" style="width:20%;background:linear-gradient(90deg,#34d399,#22d3ee);"></div></div>
+              </div>
+              <div class="meter-row">
+                <span>⭐</span>
+                <div class="meter-track"><div class="meter-fill" id="happyMeter" style="width:30%;background:linear-gradient(90deg,#f472b6,#fbbf24);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mochi Study & Daily Assistant Chatbox -->
+          <div class="mochi-chat" id="mochiChatBox">
+            <div class="chat-chips">
+              <button class="micro-chip" type="button" onclick="sendMochiPreset('eli5', 'Explain my current study topic simply in plain everyday language')">📚 Explain Simply</button>
+              <button class="micro-chip" type="button" onclick="openQuizModal()">🧠 4-Option MCQ</button>
+              <button class="micro-chip" type="button" onclick="sendMochiPreset('study_plan', 'Build a 25-min study sprint from my open tasks')">📅 25m Plan</button>
+              <button class="micro-chip" type="button" onclick="deepenCurrentTil()">✨ Deepen TIL</button>
+            </div>
+            <div class="chat-log" id="mochiChatLog"></div>
+            <div class="chat-input-row">
+              <input class="mini-input" id="mochiInput" placeholder="Ask Mochi anything to study or plan..." onkeydown="if(event.key==='Enter') sendMochiChat()" />
+              <button class="mini-btn accent" id="mochiSendBtn" onclick="sendMochiChat()">Send</button>
+            </div>
+          </div>
+
+          <div class="game-box" id="gameBox">
+            <div class="game-hud">
+              <span id="gameScore">⭐ Score: 0</span>
+              <span id="gameTimer">⏱ 20s</span>
+            </div>
+            <canvas id="catchCanvas" width="320" height="190"></canvas>
+          </div>
+        </div>
+
+        <!-- 2. Crisp HiDPI Spin-the-Task Wheel + Readable Legend + 5-Min Sprint -->
+        <div class="tile wheel-tile">
+          <div class="tile-head">
+            <div class="tile-title">🎡 Spin-the-Task</div>
+            <button class="mini-btn accent" id="spinBtn" onclick="spinWheel()">Spin!</button>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-wrap">
+              <div class="wheel-pointer"></div>
+              <canvas id="wheelCanvas" width="224" height="224"></canvas>
+            </div>
+            <div class="wheel-legend" id="wheelLegend"></div>
+            <div class="sprint-card" id="sprintCard">
+              <div style="font-size:10.5px;font-weight:800;letter-spacing:0.06em;color:#6ee7b7;text-transform:uppercase;margin-bottom:4px;">🎯 Chosen Focus Task · Take Your Time</div>
+              <div class="sprint-task" id="sprintTaskTitle"></div>
+              <div class="empty-note" id="sprintTaskHint" style="margin-bottom:10px;color:#a5f3fc;"></div>
+              <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap;">
+                <button class="mini-btn accent" onclick="completeSprintTask()">✅ Done (2× XP!)</button>
+                <button class="mini-btn" onclick="splitSprintTask()">🪄 Break Down</button>
+                <button class="mini-btn" onclick="stopSprint()">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Holographic DayBento Wrapped Effort Card -->
+        <div class="tile wrapped-tile">
+          <div class="tile-head">
+            <div class="tile-title">🏆 Today's Effort Card</div>
+            <span class="chip-badge" style="color:#a5f3fc;">Wrapped</span>
+          </div>
+          <div class="poster-preview">
+            <div class="poster-kicker">
+              <span>DAYBENTO · DAILY EFFORT</span>
+              <span id="posterDate">TODAY</span>
+            </div>
+            <div class="poster-big">
+              <div>
+                <div class="poster-score" id="posterPct">0%</div>
+                <div style="font-size:11.5px;color:#cbd5e1;font-weight:700;" id="posterMood">Start your day ✨</div>
+              </div>
+              <div style="font-size:28px;" id="posterFuelEmojis">🍙</div>
+            </div>
+            <div class="poster-grid">
+              <div class="p-stat">
+                <div class="p-val" id="posterWins">0/0</div>
+                <div class="p-lbl">Wins</div>
+              </div>
+              <div class="p-stat">
+                <div class="p-val" id="posterXp">0</div>
+                <div class="p-lbl">XP</div>
+              </div>
+              <div class="p-stat">
+                <div class="p-val" id="posterStreak">0d</div>
+                <div class="p-lbl">Streak</div>
+              </div>
+            </div>
+            <div class="poster-quote" id="posterSpark">💡 Capture a daily spark to feature it here.</div>
+          </div>
+          <button class="download-btn" onclick="downloadWrappedPng()">📸 Download Effort Card (PNG)</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Floating Bottom App Dock -->
+  <nav class="dock" aria-label="App Dock">
+    <button class="dock-item" onclick="selectDay(todayKey(0))">🏠 Today</button>
+    <button class="dock-item" onclick="toggleMochiChat(true)">💬 Mochi</button>
+    <button class="dock-item" onclick="openShopModal()">🛍️ Shop</button>
+    <button class="dock-item" onclick="toggleMiniGame()">🎮 Catch</button>
+    <button class="dock-item" onclick="openQuizModal()">🧠 30s Quiz</button>
+    <button class="dock-item" onclick="openJarModal()">💡 Jar</button>
+    <button class="dock-item" onclick="downloadWrappedPng()">📸 Save Card</button>
+    <div class="dock-sep"></div>
+    <button class="dock-item" onclick="exportJson()">⬇️ Export</button>
+    <label class="dock-item" style="cursor:pointer;">⬆️ Import<input type="file" accept="application/json" style="display:none" onchange="importJson(event)" /></label>
+    <button class="dock-item" onclick="clearLocalData()">🗑️</button>
+    <a class="dock-item" href="/healthz" target="_blank" style="text-decoration:none;">🟢</a>
+  </nav>
+
+  <!-- Mochi Rewards Boutique Modal -->
+  <div class="modal-bg" id="shopModal" onclick="if(event.target===this) closeShopModal()">
+    <div class="modal-box">
+      <div class="tile-head">
+        <div class="tile-title">🛍️ Mochi Rewards Boutique</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="chip-badge" id="shopCoinBadge" style="color:#fde68a;">🪙 0</span>
+          <button class="mini-btn" onclick="closeShopModal()">✕</button>
+        </div>
+      </div>
+      <div class="empty-note">Earn 🪙 from tasks (+15), sprints (+30), meals (+5), TIL sparks (+10), quizzes (+10), Catch game, &amp; level-ups (+30)!</div>
+      <div id="shopBody"></div>
+    </div>
+  </div>
+
+  <!-- 30s Knowledge Jar Quiz Modal -->
+  <div class="modal-bg" id="quizModal" onclick="if(event.target===this) closeQuizModal()">
+    <div class="modal-box">
+      <div class="tile-head">
+        <div class="tile-title">🧠 Knowledge Jar · 30s Flash Quiz</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="chip-badge" id="quizTimerBadge" style="color:#fde68a;">⏱ 30s</span>
+          <button class="mini-btn" onclick="closeQuizModal()">✕</button>
+        </div>
+      </div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
+
+  <!-- Knowledge Jar Modal -->
+  <div class="modal-bg" id="jarModal" onclick="if(event.target===this) closeJarModal()">
+    <div class="modal-box">
+      <div class="tile-head">
+        <div class="tile-title">💡 Knowledge Jar</div>
+        <div style="display:flex;gap:6px;">
+          <button class="mini-btn accent" onclick="closeJarModal(); openQuizModal();">🧠 Quiz Me</button>
+          <button class="mini-btn" onclick="closeJarModal()">✕</button>
+        </div>
+      </div>
+      <div id="jarList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'daybento_state_v1';
+    const WHEEL_COLORS = ['#ec4899', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#3b82f6'];
+
+    // --- Tactile Web Audio Sound Engine (Zero External Files) ---
+    let soundEnabled = true;
+    let _audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!_audioCtx) _audioCtx = new AC();
+      if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
+      return _audioCtx;
+    }
+
+    function playTone(freq, dur, type = 'sine', vol = 0.09, delay = 0, slideTo = null) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    const SFX = {
+      tap: () => playTone(520, 0.055, 'triangle', 0.055, 0, 640),
+      check: () => { playTone(523.25, 0.11, 'sine', 0.09, 0); playTone(783.99, 0.18, 'triangle', 0.10, 0.08); },
+      mochi: () => { playTone(460, 0.09, 'sine', 0.09, 0, 740); playTone(680, 0.12, 'sine', 0.08, 0.085, 980); },
+      wheelTick: () => playTone(820, 0.03, 'square', 0.035, 0, 420),
+      wheelWin: () => { playTone(659.25, 0.11, 'triangle', 0.09, 0); playTone(783.99, 0.11, 'triangle', 0.09, 0.09); playTone(1046.5, 0.24, 'sine', 0.11, 0.18); },
+      catchGood: () => playTone(880, 0.09, 'sine', 0.08, 0, 1320),
+      catchBad: () => playTone(220, 0.14, 'sawtooth', 0.06, 0, 110),
+      quizRight: () => { playTone(783.99, 0.09, 'sine', 0.09, 0); playTone(987.77, 0.17, 'triangle', 0.10, 0.08); },
+      quizWrong: () => playTone(195, 0.2, 'sawtooth', 0.065, 0, 140),
+      coin: () => { playTone(987.77, 0.07, 'square', 0.045, 0); playTone(1318.5, 0.18, 'triangle', 0.09, 0.065); },
+      pack: () => { playTone(523.25, 0.14, 'sine', 0.07, 0); playTone(659.25, 0.16, 'sine', 0.07, 0.06); playTone(783.99, 0.22, 'sine', 0.08, 0.12); },
+      levelUp: () => { playTone(523.25, 0.1, 'triangle', 0.09, 0); playTone(659.25, 0.1, 'triangle', 0.09, 0.08); playTone(783.99, 0.1, 'triangle', 0.09, 0.16); playTone(1046.5, 0.3, 'sine', 0.11, 0.24); }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) SFX.tap();
+      showToast(soundEnabled ? '🔊 Sounds on' : '🔇 Sounds muted');
+    }
+    const MOCHI_RANKS = ['Sprout', 'Focus Ninja', 'Scholar', 'Bento Sensei', 'Aurora Legend'];
+    const DAILY_THEMES = [
+      { name: 'Cyber Sakura 🌸', grad: 'linear-gradient(135deg, rgba(131,24,67,0.72), rgba(76,29,149,0.76), rgba(14,116,144,0.7))' },
+      { name: 'Matcha Zen 🍵', grad: 'linear-gradient(135deg, rgba(6,78,59,0.76), rgba(15,118,110,0.72), rgba(30,58,138,0.72))' },
+      { name: 'Solar Flare ☀️', grad: 'linear-gradient(135deg, rgba(154,52,18,0.72), rgba(131,24,67,0.72), rgba(49,46,129,0.76))' },
+      { name: 'Aurora Mist 🌌', grad: 'linear-gradient(135deg, rgba(49,46,129,0.78), rgba(19,78,94,0.74), rgba(88,28,135,0.72))' },
+      { name: 'Midnight Berry 🫐', grad: 'linear-gradient(135deg, rgba(76,29,149,0.78), rgba(30,64,175,0.74), rgba(157,23,77,0.68))' }
+    ];
+    const WILDCARD_PROMPTS = [
+      '🎵 Song or vibe soundtrack of today?',
+      '🧪 1 cool thing you are building or exploring today?',
+      '🙏 1 tiny moment that made you smile today?',
+      '🎯 1 bold move you will be proud of tonight?',
+      '⚡ 1 habit you are leveling up today?',
+      '🏆 Biggest win of your week so far?',
+      '🌿 1 worry you are letting go of today?'
+    ];
+    let captureMode = 'quick';
+    let wizardStep = 0;
+    let wildcardIdx = new Date().getDay();
+    let insightsTab = '7d';
+    let insightsMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const MOCHI_SHOP = {
+      hat: [
+        { id: 'none', name: 'No Hat', emoji: '🍙', cost: 0 },
+        { id: 'shades', name: 'Cool Shades', emoji: '🕶️', cost: 30 },
+        { id: 'sakura', name: 'Sakura Bow', emoji: '🌸', cost: 40 },
+        { id: 'grad', name: 'Scholar Cap', emoji: '🎓', cost: 50 },
+        { id: 'phones', name: 'Lo-Fi Beats', emoji: '🎧', cost: 60 },
+        { id: 'crown', name: 'Gold Crown', emoji: '👑', cost: 80 },
+        { id: 'wizard', name: 'Study Wizard', emoji: '🧙', cost: 90 }
+      ],
+      skin: [
+        { id: 'classic', name: 'Classic White', emoji: '🍙', cost: 0, c1: '#ffffff', c2: '#e0f2fe', stroke: '#a5f3fc' },
+        { id: 'matcha', name: 'Matcha Mochi', emoji: '🍵', cost: 45, c1: '#d9f99d', c2: '#86efac', stroke: '#34d399' },
+        { id: 'berry', name: 'Strawberry', emoji: '🍓', cost: 45, c1: '#ffe4e6', c2: '#fda4af', stroke: '#f472b6' },
+        { id: 'galaxy', name: 'Galaxy Mochi', emoji: '🌌', cost: 100, c1: '#ddd6fe', c2: '#818cf8', stroke: '#c084fc' }
+      ],
+      aura: [
+        { id: 'sparkles', name: 'Starlight', emoji: '✨', cost: 0, ring: 'none' },
+        { id: 'flame', name: 'Focus Flame', emoji: '🔥', cost: 70, ring: 'rgba(251,146,60,0.45)' },
+        { id: 'aurora', name: 'Aurora Halo', emoji: '🌈', cost: 110, ring: 'rgba(34,211,238,0.5)' }
+      ]
+    };
+
+    let selectedTone = 'playful';
+    let activeFilter = 'all';
+    let attachedImageBase64 = null;
+    let attachedImageMime = null;
+    let state = loadState();
+
+    let recognition = null;
+    let isRecording = false;
+
+    let wheelAngle = 0;
+    let isSpinning = false;
+    let sprintTimerId = null;
+    let sprintSecondsLeft = 300;
+    let sprintTaskId = null;
+
+    let gameRunning = false;
+    let gameAnimId = null;
+    let gameCountdownId = null;
+
+    let quizTimerId = null;
+    let quizQuestions = [];
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizSecondsLeft = 30;
+
+    function todayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDayLabel(iso) {
+      if (iso === todayKey(0)) return 'Today';
+      if (iso === todayKey(-1)) return 'Yesterday';
+      if (iso === todayKey(1)) return 'Tomorrow';
+      const dt = new Date(iso + 'T00:00:00');
+      return dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
+    }
+
+    function defaultState() {
+      return {
+        activeDay: todayKey(0),
+        days: {},
+        bonusXp: 0,
+        coins: 20,
+        lastAwardedLevel: 1,
+        unlockedItems: ['hat:none', 'skin:classic', 'aura:sparkles'],
+        equipped: { hat: 'none', skin: 'classic', aura: 'sparkles' },
+        mochiChat: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.days) {
+            return {
+              ...defaultState(),
+              ...parsed,
+              activeDay: parsed.activeDay || todayKey(0),
+              unlockedItems: Array.isArray(parsed.unlockedItems) ? parsed.unlockedItems : defaultState().unlockedItems,
+              equipped: { ...defaultState().equipped, ...(parsed.equipped || {}) },
+              mochiChat: Array.isArray(parsed.mochiChat) ? parsed.mochiChat : []
+            };
+          }
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.className = 'toast'; }, 2800);
+    }
+
+    function appendToken(token) {
+      SFX.tap();
+      const box = document.getElementById('journalInput');
+      const cur = box.value.trim();
+      box.value = cur ? `${cur}, ${token}` : token;
+      box.focus();
+    }
+
+    function setTone(tone) {
+      SFX.tap();
+      selectedTone = tone;
+      document.querySelectorAll('.tone-opt').forEach(b => b.classList.toggle('active', b.dataset.tone === tone));
+    }
+
+    function setFilter(f) {
+      SFX.tap();
+      activeFilter = f;
+      document.querySelectorAll('.ftab').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      renderAll();
+    }
+
+    function toggleForm(id) { SFX.tap(); document.getElementById(id).classList.toggle('open'); }
+
+    // --- 3-Slide Check-In + Daily Wildcard & Theme ---
+    function getDailyTheme(isoDate) {
+      let hash = 0;
+      for (const ch of String(isoDate || '')) hash = (hash * 31 + ch.charCodeAt(0)) % 997;
+      return DAILY_THEMES[hash % DAILY_THEMES.length];
+    }
+
+    function setCaptureMode(mode) {
+      SFX.tap();
+      captureMode = mode;
+      document.getElementById('modeQuickBtn').classList.toggle('active', mode === 'quick');
+      document.getElementById('modeWizardBtn').classList.toggle('active', mode === 'wizard');
+      document.getElementById('quickModeBox').style.display = mode === 'quick' ? 'block' : 'none';
+      document.getElementById('wizardModeBox').classList.toggle('open', mode === 'wizard');
+      if (mode === 'wizard') {
+        updateWildcardPlaceholder();
+        goWizardSlide(0);
+      }
+    }
+
+    function updateWildcardPlaceholder() {
+      const inp = document.getElementById('wWildcardInput');
+      if (inp) inp.placeholder = `Daily Wildcard (optional): ${WILDCARD_PROMPTS[wildcardIdx % WILDCARD_PROMPTS.length]}`;
+    }
+
+    function rerollWildcard() {
+      SFX.tap();
+      wildcardIdx = (wildcardIdx + 1) % WILDCARD_PROMPTS.length;
+      updateWildcardPlaceholder();
+      showToast('🎲 New Daily Wildcard!');
+    }
+
+    function goWizardSlide(step) {
+      SFX.tap();
+      wizardStep = Math.max(0, Math.min(2, step));
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`wSlide${i}`).style.display = i === wizardStep ? 'block' : 'none';
+        document.getElementById(`wDot${i}`).classList.toggle('active', i <= wizardStep);
+      }
+      document.getElementById('wBackBtn').style.visibility = wizardStep > 0 ? 'visible' : 'hidden';
+      document.getElementById('wNextBtn').textContent = wizardStep === 2 ? '✨ Pack My Day' : 'Next →';
+      const focusMap = ['wFuelInput', 'wTilInput', 'wTasksInput'];
+      const el = document.getElementById(focusMap[wizardStep]);
+      if (el) el.focus();
+    }
+
+    function nextOrSubmitWizard() {
+      if (wizardStep < 2) goWizardSlide(wizardStep + 1);
+      else submitWizard();
+    }
+
+    async function submitWizard() {
+      const fuel = document.getElementById('wFuelInput').value.trim();
+      const til = document.getElementById('wTilInput').value.trim();
+      const tasks = document.getElementById('wTasksInput').value.trim();
+      const wild = document.getElementById('wWildcardInput').value.trim();
+      const parts = [];
+      if (fuel) parts.push(`Mood & fuel: ${fuel}`);
+      if (til) parts.push(`Today I learned: ${til}`);
+      if (tasks) parts.push(`Tasks to do: ${tasks}`);
+      if (!parts.length && !attachedImageBase64) {
+        showToast('Fill at least one slide before packing your day!', true);
+        goWizardSlide(0);
+        return;
+      }
+      window._pendingWildcard = wild
+        ? { prompt: WILDCARD_PROMPTS[wildcardIdx % WILDCARD_PROMPTS.length], answer: wild }
+        : null;
+      document.getElementById('journalInput').value = parts.join('. ');
+      await organizeDay();
+      document.getElementById('wFuelInput').value = '';
+      document.getElementById('wTilInput').value = '';
+      document.getElementById('wTasksInput').value = '';
+      document.getElementById('wWildcardInput').value = '';
+      goWizardSlide(0);
+    }
+
+    // --- Voice Capture ---
+    function toggleVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) { showToast('Voice works best in Chrome or Edge!', true); return; }
+      if (isRecording && recognition) { recognition.stop(); return; }
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      const input = document.getElementById('journalInput');
+      const prefix = input.value.trim() ? input.value.trim() + ' ' : '';
+      const btn = document.getElementById('micBtn');
+      recognition.onstart = () => { isRecording = true; btn.classList.add('recording'); showToast('🎙️ Listening...'); };
+      recognition.onresult = (e) => {
+        let txt = '';
+        for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        input.value = prefix + txt;
+      };
+      recognition.onerror = () => showToast('Check browser mic permissions.', true);
+      recognition.onend = () => { isRecording = false; btn.classList.remove('recording'); };
+      recognition.start();
+    }
+
+    // --- Photo Upload ---
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1100;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const r = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * r); h = Math.round(h * r);
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const url = c.toDataURL('image/jpeg', 0.82);
+          attachedImageBase64 = url.split(',')[1];
+          attachedImageMime = 'image/jpeg';
+          document.getElementById('photoThumb').src = url;
+          document.getElementById('photoName').textContent = file.name;
+          document.getElementById('photoPreview').style.display = 'flex';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+      attachedImageBase64 = null; attachedImageMime = null;
+      document.getElementById('photoInput').value = '';
+      document.getElementById('photoPreview').style.display = 'none';
+    }
+
+    // --- Core Organize (Wipes Demo Data Cleanly — Zero Ghost Food!) ---
+    async function organizeDay() {
+      const text = document.getElementById('journalInput').value.trim();
+      if (!text && !attachedImageBase64) { showToast('Tap 🎙️, type a few words, or snap a photo!', true); return; }
+      const btn = document.getElementById('organizeBtn');
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        const res = await fetch('/api/journal-to-tasks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            journal_text: text,
+            tone: selectedTone,
+            image_base64: attachedImageBase64,
+            image_mime_type: attachedImageMime
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `Server error (${res.status})`);
+
+        const key = state.activeDay || todayKey(0);
+        const prev = state.days[key];
+        const isRealPrev = prev && !prev.is_demo;
+
+        const newTasks = (data.tasks || []).map((t, i) => ({
+          id: `t_${Date.now()}_${i}`,
+          ...t, done: false, split: null
+        }));
+        const keptDone = isRealPrev ? (prev.tasks || []).filter(t => t.done) : [];
+
+        // Deduplicate food only against real user entries (never demo food!)
+        const mergedFood = isRealPrev ? [...(prev.food_log || [])] : [];
+        const seenFood = new Set(mergedFood.map(f => String(f.item || '').toLowerCase()));
+        (data.food_log || []).forEach(f => {
+          const norm = String(f.item || '').toLowerCase();
+          if (norm && !seenFood.has(norm)) {
+            mergedFood.push(f);
+            seenFood.add(norm);
+          }
+        });
+
+        state.days[key] = {
+          date: key,
+          is_demo: false,
+          raw_input: text,
+          tone: selectedTone,
+          journal_summary: data.journal_summary,
+          mood_label: data.mood_label,
+          mood_emoji: data.mood_emoji,
+          energy_level: data.energy_level,
+          food_log: mergedFood,
+          til_spark: data.til_spark || (isRealPrev ? prev.til_spark : null),
+          quest_title: data.quest_title,
+          encouragement: data.encouragement,
+          wildcard: window._pendingWildcard || (isRealPrev ? prev.wildcard : null),
+          tasks: [...newTasks, ...keptDone]
+        };
+        window._pendingWildcard = null;
+
+        saveState();
+        clearPhoto();
+        document.getElementById('journalInput').value = '';
+        renderAll();
+        SFX.pack();
+        showToast('✨ Bento packed!');
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Go →';
+      }
+    }
+
+    async function breakDownTask(taskId) {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      const task = day.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const btn = document.querySelector(`[data-split-id="${taskId}"]`);
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      try {
+        const res = await fetch('/api/split-task', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task_title: task.title, energy_level: day.energy_level || 'medium', tone: day.tone || selectedTone })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `Server error (${res.status})`);
+        task.split = {
+          two_min_starter: data.two_min_starter,
+          pep_talk: data.pep_talk,
+          micro_steps: (data.micro_steps || []).map(s => ({ text: s, done: false }))
+        };
+        saveState(); renderAll();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🪄'; }
+      }
+    }
+
+    // --- Full CRUD Controls (Fuel, TIL, Tasks) ---
+    function removeFood(idx) {
+      const day = state.days[state.activeDay];
+      if (!day || !day.food_log) return;
+      day.food_log.splice(idx, 1);
+      saveState(); renderAll();
+      showToast('Removed food item.');
+    }
+
+    function clearTil() {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      day.til_spark = null;
+      saveState(); renderAll();
+      showToast('Cleared today\'s spark.');
+    }
+
+    function removeTask(taskId) {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      day.tasks = (day.tasks || []).filter(t => t.id !== taskId);
+      saveState(); renderAll();
+    }
+
+    function cycleBucket(taskId) {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      const task = day.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const order = ['must_do', 'quick_win', 'later'];
+      task.bucket = order[(order.indexOf(task.bucket) + 1) % order.length];
+      saveState(); renderAll();
+    }
+
+    function toggleTask(taskId, multiplier = 1) {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      const task = day.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.done = !task.done;
+      if (task.done) {
+        if (multiplier > 1) state.bonusXp = (state.bonusXp || 0) + (task.xp || 15);
+        state.coins = (state.coins || 0) + (15 * multiplier);
+      }
+      saveState(); renderAll();
+      if (task.done) {
+        SFX.check();
+        fireConfetti();
+        showToast(`+${(task.xp || 15) * multiplier} XP & +${15 * multiplier} 🪙!`);
+      } else {
+        SFX.tap();
+      }
+    }
+
+    function toggleMicroStep(taskId, idx) {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      const task = day.tasks.find(t => t.id === taskId);
+      if (!task || !task.split || !task.split.micro_steps[idx]) return;
+      task.split.micro_steps[idx].done = !task.split.micro_steps[idx].done;
+      saveState(); renderAll();
+    }
+
+    function addManualFood() {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      const item = document.getElementById('foodItemInput').value.trim();
+      const slot = document.getElementById('foodSlot').value;
+      if (!item) return;
+      const map = { breakfast: '🥐', lunch: '🍜', dinner: '🍲', snack: '🍎', drink: '☕' };
+      day.food_log = day.food_log || [];
+      day.food_log.push({ meal_slot: slot, item, emoji: map[slot] || '🍽️', vibe_tag: 'logged' });
+      state.coins = (state.coins || 0) + 5;
+      document.getElementById('foodItemInput').value = '';
+      document.getElementById('foodForm').classList.remove('open');
+      saveState(); renderAll();
+      SFX.mochi();
+      showToast('🍽️ Mochi loved that! +5 🪙');
+    }
+
+    function saveManualTil() {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      const topic = document.getElementById('tilTopicInput').value.trim();
+      const takeaway = document.getElementById('tilTakeawayInput').value.trim();
+      if (!topic || !takeaway) return;
+      day.til_spark = { topic, takeaway, category: 'spark' };
+      state.coins = (state.coins || 0) + 10;
+      document.getElementById('tilTopicInput').value = '';
+      document.getElementById('tilTakeawayInput').value = '';
+      document.getElementById('tilForm').classList.remove('open');
+      saveState(); renderAll();
+      SFX.coin();
+      showToast('💡 Saved to Knowledge Jar! +10 🪙');
+    }
+
+    function addManualTask() {
+      const day = state.days[state.activeDay];
+      if (!day) return;
+      const title = document.getElementById('newTaskInput').value.trim();
+      const bucket = document.getElementById('newTaskBucket').value;
+      if (!title) return;
+      day.tasks = day.tasks || [];
+      day.tasks.unshift({
+        id: `t_${Date.now()}`, title, bucket, category: 'life',
+        est_minutes: 15, first_tiny_step: 'Open the first item needed for 2 minutes.',
+        xp: 20, done: false, split: null
+      });
+      document.getElementById('newTaskInput').value = '';
+      document.getElementById('taskForm').classList.remove('open');
+      saveState(); renderAll();
+    }
+
+    function carryOverUnfinished() {
+      const curKey = state.activeDay;
+      const day = state.days[curKey];
+      if (!day) return;
+      const unfinished = (day.tasks || []).filter(t => !t.done);
+      if (!unfinished.length) { showToast('All tasks complete!'); return; }
+      const nextDate = new Date(curKey + 'T00:00:00');
+      nextDate.setDate(nextDate.getDate() + 1);
+      const nextKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth()+1).padStart(2,'0')}-${String(nextDate.getDate()).padStart(2,'0')}`;
+      if (!state.days[nextKey]) {
+        state.days[nextKey] = {
+          date: nextKey, is_demo: false, raw_input: '', tone: selectedTone,
+          journal_summary: 'Fresh day with gently carried-over tasks.',
+          mood_label: 'Fresh Start', mood_emoji: '🌅', energy_level: 'medium',
+          food_log: [], til_spark: null,
+          quest_title: 'Gentle Momentum Reset', encouragement: 'Zero guilt—start with one tiny win.',
+          tasks: []
+        };
+      }
+      const titles = new Set((state.days[nextKey].tasks || []).map(t => t.title));
+      let moved = 0;
+      unfinished.forEach(t => {
+        if (!titles.has(t.title)) { state.days[nextKey].tasks.push({ ...t, id: `co_${Date.now()}_${moved}` }); moved++; }
+      });
+      day.tasks = day.tasks.filter(t => t.done);
+      state.activeDay = nextKey;
+      saveState(); renderAll();
+      showToast(`🌙 Carried ${moved} task${moved === 1 ? '' : 's'} guilt-free!`);
+    }
+
+    function selectDay(key) { state.activeDay = key; saveState(); renderAll(); }
+
+    // --- Pocket Bento Buddy ---
+    function petBuddy() {
+      SFX.mochi();
+      fireConfetti();
+      showToast('🍙 Mochi chirps happily! "You got this!"');
+    }
+
+    function renderBuddy(stats, day) {
+      const foods = day && day.food_log ? day.food_log.length : 0;
+      const done = day && day.tasks ? day.tasks.filter(t => t.done).length : 0;
+      const total = day && day.tasks ? day.tasks.length : 0;
+      const fuelPct = Math.min(100, 20 + foods * 30);
+      const levelProgress = stats.totalXp % 100;
+      const rank = MOCHI_RANKS[Math.min(MOCHI_RANKS.length - 1, stats.level - 1)];
+
+      const eq = state.equipped || { hat: 'none', skin: 'classic', aura: 'sparkles' };
+      const hatObj = MOCHI_SHOP.hat.find(x => x.id === eq.hat) || MOCHI_SHOP.hat[0];
+      const skinObj = MOCHI_SHOP.skin.find(x => x.id === eq.skin) || MOCHI_SHOP.skin[0];
+      const auraObj = MOCHI_SHOP.aura.find(x => x.id === eq.aura) || MOCHI_SHOP.aura[0];
+
+      const hatIcon = hatObj.id !== 'none' ? hatObj.emoji : '';
+      const isHyped = Boolean(total && done === total);
+      const faceSvg = isHyped
+        ? `<path d="M34 51 Q38 45 42 51" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+           <path d="M54 51 Q58 45 62 51" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+           <path d="M44 53 Q48 58 52 53" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`
+        : fuelPct <= 25
+        ? `<circle cx="38" cy="50" r="2.6" fill="#0f172a"/><circle cx="58" cy="50" r="2.6" fill="#0f172a"/>
+           <line x1="45" y1="54" x2="51" y2="54" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`
+        : `<circle cx="38" cy="50" r="2.8" fill="#0f172a"/><circle cx="58" cy="50" r="2.8" fill="#0f172a"/>
+           <path d="M44 53 Q48 57 52 53" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>`;
+      const mood = isHyped ? 'Hyped & glowing! ✨' : foods > 0 ? 'Well-fed & ready to study!' : 'Tap 💬 Ask to study with me!';
+
+      document.getElementById('buddyName').textContent = `Mochi · Lv ${stats.level} ${rank}`;
+      document.getElementById('buddyMoodText').textContent = `${mood} (${levelProgress}/100 XP)`;
+      document.getElementById('fuelMeter').style.width = `${fuelPct}%`;
+      document.getElementById('happyMeter').style.width = `${Math.max(8, levelProgress)}%`;
+
+      document.getElementById('buddySvg').innerHTML = `
+        <svg width="88" height="88" viewBox="0 0 96 96">
+          <defs>
+            <linearGradient id="riceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${skinObj.c1}"/>
+              <stop offset="100%" stop-color="${skinObj.c2}"/>
+            </linearGradient>
+          </defs>
+          ${auraObj.ring !== 'none' ? `<circle cx="48" cy="52" r="40" fill="${auraObj.ring}" opacity="0.45"/>` : ''}
+          <text x="8" y="26" font-size="13">${auraObj.emoji}</text>
+          <text x="74" y="30" font-size="12">${foods > 0 ? '💖' : '⭐'}</text>
+          <path d="M48 16 C64 16, 82 50, 80 70 C79 80, 68 84, 48 84 C28 84, 17 80, 16 70 C14 50, 32 16, 48 16 Z" fill="url(#riceGrad)" stroke="${skinObj.stroke}" stroke-width="2.5"/>
+          <rect x="31" y="65" width="34" height="19" rx="6" fill="#0f172a"/>
+          <circle cx="31" cy="55" r="4.5" fill="#f472b6" opacity="0.65"/>
+          <circle cx="65" cy="55" r="4.5" fill="#f472b6" opacity="0.65"/>
+          ${faceSvg}
+          ${hatIcon ? `<text x="48" y="22" text-anchor="middle" font-size="20">${hatIcon}</text>` : ''}
+        </svg>
+      `;
+    }
+
+    // --- Mochi Study Assistant Chatbox ---
+    function toggleMochiChat(forceOpen = false) {
+      const box = document.getElementById('mochiChatBox');
+      if (forceOpen) box.classList.add('open');
+      else box.classList.toggle('open');
+      if (box.classList.contains('open')) {
+        renderMochiChat();
+        document.getElementById('mochiInput').focus();
+      }
+    }
+
+    function deepenCurrentTil() {
+      const day = state.days[state.activeDay];
+      const topic = day && day.til_spark ? day.til_spark.topic : '';
+      const takeaway = day && day.til_spark ? day.til_spark.takeaway : '';
+      toggleMochiChat(true);
+      const msg = topic
+        ? `Deepen my TIL spark "${topic}" (${takeaway}) into 3 crisp study points I can quiz myself on.`
+        : 'Teach me one cool 30-second study insight based on my tasks today.';
+      sendMochiPreset('deepen', msg);
+    }
+
+    function sendMochiPreset(mode, text) {
+      document.getElementById('mochiInput').value = text;
+      sendMochiChat(mode);
+    }
+
+    async function sendMochiChat(mode = 'chat') {
+      const input = document.getElementById('mochiInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const day = state.days[state.activeDay];
+      state.mochiChat = state.mochiChat || [];
+      state.mochiChat.push({ role: 'user', text });
+      input.value = '';
+      renderMochiChat();
+
+      const btn = document.getElementById('mochiSendBtn');
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        const res = await fetch('/api/mochi-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            mode,
+            energy_level: (day && day.energy_level) || 'medium',
+            open_tasks: getOpenTasks().map(t => t.title),
+            til_topic: (day && day.til_spark && day.til_spark.topic) || '',
+            til_takeaway: (day && day.til_spark && day.til_spark.takeaway) || '',
+            history: state.mochiChat.slice(-6).map(h => ({ role: h.role, text: h.text }))
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `Server error (${res.status})`);
+        state.mochiChat.push({
+          role: 'mochi',
+          text: data.reply,
+          suggested_spark: data.suggested_spark || null,
+          follow_up_chip: data.follow_up_chip || ''
+        });
+        if (state.mochiChat.length > 20) state.mochiChat = state.mochiChat.slice(-20);
+        saveState();
+        SFX.mochi();
+        renderMochiChat();
+      } catch (err) {
+        state.mochiChat.push({ role: 'mochi', text: `⚠️ ${err.message}` });
+        renderMochiChat();
+      } finally {
+        btn.disabled = false; btn.textContent = 'Send';
+      }
+    }
+
+    function saveSuggestedSpark(chatIdx) {
+      const msg = state.mochiChat && state.mochiChat[chatIdx];
+      if (!msg || !msg.suggested_spark) return;
+      const key = state.activeDay || todayKey(0);
+      if (!state.days[key]) {
+        state.days[key] = {
+          date: key, is_demo: false, tone: selectedTone,
+          journal_summary: 'Studying with Mochi!', mood_label: 'Curious', mood_emoji: '🧠',
+          energy_level: 'medium', food_log: [], til_spark: null,
+          quest_title: 'Scholar Session', encouragement: 'Great curiosity!', tasks: []
+        };
+      }
+      state.days[key].til_spark = msg.suggested_spark;
+      state.coins = (state.coins || 0) + 10;
+      msg.saved = true;
+      saveState(); renderAll(); renderMochiChat();
+      showToast('💡 Saved to Knowledge Jar! +10 🪙 (Ready for 30s Quiz!)');
+    }
+
+    function renderMochiChat() {
+      const log = document.getElementById('mochiChatLog');
+      const msgs = state.mochiChat || [];
+      if (!msgs.length) {
+        log.innerHTML = '<div class="bubble mochi">🍙 Hi! I\'m Mochi—your study &amp; daily buddy. Ask me anything, tap <b>📚 Explain Simply</b>, launch a <b>🧠 4-Option MCQ</b>, or click <b>✨ Deepen TIL</b>!</div>';
+        return;
+      }
+      log.innerHTML = msgs.map((m, idx) => {
+        if (m.role === 'user') return `<div class="bubble user">${escapeHtml(m.text)}</div>`;
+        const sparkBtn = m.suggested_spark && !m.saved
+          ? `<div style="margin-top:6px;"><button class="mini-btn accent" onclick="saveSuggestedSpark(${idx})">💡 Save "${escapeHtml(m.suggested_spark.topic)}" to Jar (+10 🪙)</button></div>`
+          : (m.saved ? '<div style="margin-top:5px;font-size:11px;color:#6ee7b7;">✓ Saved to Knowledge Jar</div>' : '');
+        const followBtn = m.follow_up_chip
+          ? `<div style="margin-top:5px;"><button class="micro-chip" onclick="sendMochiPreset('chat', '${escapeHtml(m.follow_up_chip).replace(/'/g, '')}')">↪ ${escapeHtml(m.follow_up_chip)}</button></div>`
+          : '';
+        return `<div class="bubble mochi">🍙 ${escapeHtml(m.text)}${sparkBtn}${followBtn}</div>`;
+      }).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // --- Mochi Rewards Boutique ---
+    function openShopModal() {
+      renderShop();
+      document.getElementById('shopModal').classList.add('open');
+    }
+    function closeShopModal() { document.getElementById('shopModal').classList.remove('open'); }
+
+    function buyOrEquip(cat, id) {
+      const item = MOCHI_SHOP[cat].find(x => x.id === id);
+      if (!item) return;
+      const key = `${cat}:${id}`;
+      state.unlockedItems = state.unlockedItems || [];
+      if (!state.unlockedItems.includes(key)) {
+        if ((state.coins || 0) < item.cost) {
+          showToast(`Need ${item.cost} 🪙 (you have ${state.coins || 0} 🪙). Finish a task or quiz!`, true);
+          return;
+        }
+        state.coins -= item.cost;
+        state.unlockedItems.push(key);
+        SFX.coin();
+        fireConfetti();
+        showToast(`🎉 Unlocked ${item.emoji} ${item.name}!`);
+      } else {
+        SFX.tap();
+      }
+      state.equipped = state.equipped || { hat: 'none', skin: 'classic', aura: 'sparkles' };
+      state.equipped[cat] = id;
+      saveState(); renderAll(); renderShop();
+    }
+
+    function renderShop() {
+      document.getElementById('shopCoinBadge').textContent = `🪙 ${state.coins || 0}`;
+      const unlocked = new Set(state.unlockedItems || []);
+      const eq = state.equipped || { hat: 'none', skin: 'classic', aura: 'sparkles' };
+      const sections = [
+        { cat: 'hat', title: '🎩 Accessories' },
+        { cat: 'skin', title: '🍡 Mochi Flavors' },
+        { cat: 'aura', title: '✨ Auras' }
+      ];
+      document.getElementById('shopBody').innerHTML = sections.map(sec => `
+        <div class="shop-section">${sec.title}</div>
+        <div class="shop-grid">
+          ${MOCHI_SHOP[sec.cat].map(it => {
+            const k = `${sec.cat}:${it.id}`;
+            const isEq = eq[sec.cat] === it.id;
+            const owned = unlocked.has(k) || it.cost === 0;
+            const btnTxt = isEq ? 'Equipped ✓' : owned ? 'Equip' : `${it.cost} 🪙`;
+            return `
+              <div class="shop-card ${isEq ? 'equipped' : ''}">
+                <div>
+                  <div style="font-size:18px;">${it.emoji}</div>
+                  <div style="font-size:12px;font-weight:800;">${escapeHtml(it.name)}</div>
+                </div>
+                <button class="mini-btn ${isEq ? '' : 'accent'}" onclick="buyOrEquip('${sec.cat}','${it.id}')">${btnTxt}</button>
+              </div>`;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    // --- 20s Catch Mini-Game ---
+    function toggleMiniGame() {
+      const box = document.getElementById('gameBox');
+      if (gameRunning) { stopMiniGame(); box.classList.remove('open'); return; }
+      box.classList.add('open');
+      startMiniGame();
+    }
+
+    function stopMiniGame() {
+      gameRunning = false;
+      cancelAnimationFrame(gameAnimId);
+      clearInterval(gameCountdownId);
+      document.getElementById('playGameBtn').textContent = '🎮 20s Catch';
+    }
+
+    function startMiniGame() {
+      stopMiniGame();
+      gameRunning = true;
+      document.getElementById('playGameBtn').textContent = '⏹ Stop';
+      const canvas = document.getElementById('catchCanvas');
+      const ctx = canvas.getContext('2d');
+      let playerX = canvas.width / 2, score = 0, timeLeft = 20, spawnTick = 0;
+      const items = [];
+      document.getElementById('gameScore').textContent = '⭐ Score: 0';
+      document.getElementById('gameTimer').textContent = '⏱ 20s';
+
+      const moveHandler = (cx) => {
+        const rect = canvas.getBoundingClientRect();
+        playerX = Math.max(22, Math.min(canvas.width - 22, ((cx - rect.left) / rect.width) * canvas.width));
+      };
+      canvas.onmousemove = (e) => moveHandler(e.clientX);
+      canvas.ontouchmove = (e) => { if (e.touches[0]) moveHandler(e.touches[0].clientX); };
+
+      gameCountdownId = setInterval(() => {
+        timeLeft--;
+        document.getElementById('gameTimer').textContent = `⏱ ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          stopMiniGame();
+          const bonus = Math.min(40, Math.max(10, score * 2));
+          const coinsWon = Math.min(25, Math.max(10, score * 2));
+          state.bonusXp = (state.bonusXp || 0) + bonus;
+          state.coins = (state.coins || 0) + coinsWon;
+          saveState(); renderAll(); fireConfetti();
+          showToast(`🎮 Score ${score} → +${bonus} XP & +${coinsWon} 🪙!`);
+          setTimeout(() => document.getElementById('gameBox').classList.remove('open'), 1100);
+        }
+      }, 1000);
+
+      function loop() {
+        if (!gameRunning) return;
+        ctx.fillStyle = '#07091b';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        spawnTick++;
+        if (spawnTick % 19 === 0) {
+          const isBad = Math.random() < 0.22;
+          items.push({
+            x: 18 + Math.random() * (canvas.width - 36), y: -10,
+            vy: 2.1 + Math.random() * 1.8,
+            emoji: isBad ? '💤' : (Math.random() < 0.5 ? '⭐' : '🍣'),
+            good: !isBad
+          });
+        }
+        ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.vy;
+          ctx.fillText(it.emoji, it.x, it.y);
+          if (it.y >= canvas.height - 34 && it.y <= canvas.height - 6 && Math.abs(it.x - playerX) < 26) {
+            score = Math.max(0, score + (it.good ? 1 : -1));
+            if (it.good) SFX.catchGood(); else SFX.catchBad();
+            document.getElementById('gameScore').textContent = `⭐ Score: ${score}`;
+            items.splice(i, 1);
+          } else if (it.y > canvas.height + 16) items.splice(i, 1);
+        }
+        ctx.font = '28px sans-serif';
+        ctx.fillText('🍙', playerX, canvas.height - 10);
+        gameAnimId = requestAnimationFrame(loop);
+      }
+      gameAnimId = requestAnimationFrame(loop);
+    }
+
+    // --- Crisp HiDPI Spin-the-Task Wheel + Color-Coded Numbered Legend ---
+    function getOpenTasks() {
+      const day = state.days[state.activeDay];
+      return day && day.tasks ? day.tasks.filter(t => !t.done) : [];
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const cssSize = 224;
+      if (canvas.width !== cssSize * dpr) {
+        canvas.width = cssSize * dpr;
+        canvas.height = cssSize * dpr;
+        canvas.style.width = cssSize + 'px';
+        canvas.style.height = cssSize + 'px';
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const cx = cssSize / 2, cy = cssSize / 2, r = cx - 10;
+      ctx.clearRect(0, 0, cssSize, cssSize);
+
+      const tasks = getOpenTasks();
+      const count = tasks.length || 2;
+      const step = (Math.PI * 2) / count;
+
+      // Outer glowing rim
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      for (let i = 0; i < count; i++) {
+        const start = wheelAngle + i * step - Math.PI / 2;
+        const end = start + step;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Crisp big number badge in the middle of each slice
+        const mid = start + step / 2;
+        const tx = cx + Math.cos(mid) * (r * 0.64);
+        const ty = cy + Math.sin(mid) * (r * 0.64);
+        ctx.fillStyle = 'rgba(7, 10, 26, 0.55)';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 15px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tasks.length ? String(i + 1) : '✨', tx, ty + 1);
+      }
+
+      // Rim lights
+      for (let j = 0; j < 12; j++) {
+        const a = (j / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * (r + 3), cy + Math.sin(a) * (r + 3), 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = j % 2 === 0 ? '#fde68a' : '#67e8f9';
+        ctx.fill();
+      }
+
+      // Center hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b1026';
+      ctx.fill();
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SPIN', cx, cy + 0.5);
+      ctx.restore();
+
+      // Render crystal-clear color-coded legend right below wheel
+      const legend = document.getElementById('wheelLegend');
+      if (!tasks.length) {
+        legend.innerHTML = '<div class="empty-note" style="text-align:center;">Add unfinished tasks to spin!</div>';
+      } else {
+        legend.innerHTML = tasks.map((t, i) => `
+          <div class="legend-item">
+            <span class="legend-num" style="background:${WHEEL_COLORS[i % WHEEL_COLORS.length]};">${i + 1}</span>
+            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.title)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function spinWheel() {
+      const open = getOpenTasks();
+      if (!open.length) { showToast('No unfinished tasks left to spin!', true); return; }
+      if (isSpinning) return;
+      isSpinning = true;
+      const startAngle = wheelAngle;
+      const spinDelta = Math.PI * 6 + Math.random() * Math.PI * 4;
+      const duration = 2200;
+      const startTime = performance.now();
+      const step = (Math.PI * 2) / open.length;
+      let lastSlice = -1;
+
+      function animate(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + spinDelta * ease;
+        const curSlice = Math.floor(wheelAngle / step);
+        if (curSlice !== lastSlice) { SFX.wheelTick(); lastSlice = curSlice; }
+        drawWheel();
+        if (t < 1) requestAnimationFrame(animate);
+        else {
+          isSpinning = false;
+          const norm = ((Math.PI * 2) - (wheelAngle % (Math.PI * 2))) % (Math.PI * 2);
+          const idx = Math.floor(norm / step) % open.length;
+          SFX.wheelWin();
+          startSprint(open[idx], idx + 1);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function startSprint(task, sliceNum) {
+      sprintTaskId = task.id;
+      document.getElementById('sprintTaskTitle').textContent = `#${sliceNum} · ${task.title}`;
+      document.getElementById('sprintTaskHint').textContent = task.first_tiny_step
+        ? `⚡ 2-min start: ${task.first_tiny_step}`
+        : 'Work at your own pace—mark done anytime for 2× XP!';
+      document.getElementById('sprintCard').classList.add('open');
+    }
+
+    function splitSprintTask() {
+      if (sprintTaskId) breakDownTask(sprintTaskId);
+    }
+
+    function completeSprintTask() { if (sprintTaskId) toggleTask(sprintTaskId, 2); stopSprint(); }
+    function stopSprint() { sprintTaskId = null; document.getElementById('sprintCard').classList.remove('open'); }
+
+    // --- 30s Knowledge Jar Flash Quiz (Clear Status + Reliable Flow) ---
+    function getAllSparks() {
+      return Object.keys(state.days)
+        .sort().reverse()
+        .map(k => ({ date: k, spark: state.days[k] && state.days[k].til_spark }))
+        .filter(x => x.spark && x.spark.takeaway);
+    }
+
+    async function openQuizModal() {
+      const sparks = getAllSparks();
+      const day = state.days[state.activeDay];
+      document.getElementById('quizModal').classList.add('open');
+      clearInterval(quizTimerId);
+      document.getElementById('quizTimerBadge').textContent = '⏱ 30s';
+
+      if (!sparks.length && !(day && day.journal_summary)) {
+        document.getElementById('quizBody').innerHTML = `
+          <div style="text-align:center;padding:12px 0;">
+            <div style="font-size:32px;margin-bottom:8px;">💡</div>
+            <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Your Knowledge Jar is empty!</div>
+            <div class="empty-note" style="margin-bottom:14px;">Log something new you learned ("learned ...") or load the 3-Day Demo so Gemini can quiz you on your sparks.</div>
+            <button class="go-btn" onclick="closeQuizModal(); loadSampleDemo();">✨ Load 3-Day Demo</button>
+          </div>`;
+        return;
+      }
+
+      document.getElementById('quizBody').innerHTML = `
+        <div style="text-align:center;padding:18px 0;">
+          <div style="font-size:28px;margin-bottom:8px;">🧠✨</div>
+          <div style="font-size:14px;font-weight:700;">Gemini is building your 30-second quiz from ${sparks.length} Knowledge Jar spark${sparks.length === 1 ? '' : 's'}...</div>
+        </div>`;
+
+      try {
+        const res = await fetch('/api/til-quiz', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sparks: sparks.map(x => ({ topic: x.spark.topic, takeaway: x.spark.takeaway })),
+            journal_summary: day ? day.journal_summary : ''
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `Server error (${res.status})`);
+        quizQuestions = data.questions || [];
+        if (!quizQuestions.length) throw new Error('No questions returned.');
+        beginQuizCountdown();
+      } catch (err) {
+        document.getElementById('quizBody').innerHTML = `
+          <div style="padding:8px 0;">
+            <div style="color:#fda4af;font-weight:800;font-size:13.5px;margin-bottom:6px;">⚠️ Gemini Quiz couldn't start: ${escapeHtml(err.message)}</div>
+            <div class="empty-note" style="margin-bottom:12px;">Make sure uvicorn is running with GEMINI_API_KEY set, or try a quick offline spark check:</div>
+            <div style="display:flex;gap:8px;">
+              <button class="mini-btn accent" onclick="openQuizModal()">🔄 Retry Gemini</button>
+              ${sparks.length ? '<button class="mini-btn" onclick="startOfflineQuiz()">⚡ Play Offline Check</button>' : ''}
+            </div>
+          </div>`;
+      }
+    }
+
+    function startOfflineQuiz() {
+      const sparks = getAllSparks();
+      quizQuestions = sparks.slice(0, 3).map(s => {
+        const distractors = [
+          'Skip writing down what you learned',
+          'Store persistent data on ephemeral container disk',
+          'Ignore daily reflection completely'
+        ];
+        const correctPos = Math.floor(Math.random() * 4);
+        const opts = [...distractors];
+        opts.splice(correctPos, 0, s.spark.takeaway);
+        return {
+          question: `What was your key takeaway on "${s.spark.topic}"?`,
+          options: opts,
+          correct_index: correctPos,
+          fun_fact: `Saved in your Knowledge Jar (${formatDayLabel(s.date)})!`
+        };
+      });
+      beginQuizCountdown();
+    }
+
+    function beginQuizCountdown() {
+      quizIdx = 0; quizScore = 0; quizSecondsLeft = 30;
+      clearInterval(quizTimerId);
+      document.getElementById('quizTimerBadge').textContent = '⏱ 30s';
+      quizTimerId = setInterval(() => {
+        quizSecondsLeft--;
+        document.getElementById('quizTimerBadge').textContent = `⏱ ${quizSecondsLeft}s`;
+        if (quizSecondsLeft <= 0) finishQuiz();
+      }, 1000);
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      if (quizIdx >= quizQuestions.length) { finishQuiz(); return; }
+      const q = quizQuestions[quizIdx];
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('quizBody').innerHTML = `
+        <div style="font-size:11px;color:#a5f3fc;font-weight:800;margin-bottom:6px;">MCQ ${quizIdx + 1} OF ${quizQuestions.length} · TAP OR PRESS 1–4</div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:10px;">${escapeHtml(q.question)}</div>
+        ${q.options.map((opt, idx) => `<button class="quiz-opt" style="display:flex;align-items:center;" onclick="answerQuiz(${idx})"><span class="opt-letter">${letters[idx] || idx + 1}</span><span>${escapeHtml(opt)}</span></button>`).join('')}
+        <div id="quizFeedback" style="margin-top:10px;font-size:12.5px;color:#fde68a;"></div>
+      `;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('quizModal').classList.contains('open')) return;
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 4) {
+        const btns = document.querySelectorAll('.quiz-opt');
+        if (btns[n - 1] && !btns[n - 1].disabled) answerQuiz(n - 1);
+      }
+    });
+
+    function answerQuiz(chosen) {
+      const q = quizQuestions[quizIdx];
+      document.querySelectorAll('.quiz-opt').forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correct_index) b.classList.add('correct');
+        else if (i === chosen) b.classList.add('wrong');
+      });
+      if (chosen === q.correct_index) { quizScore++; SFX.quizRight(); }
+      else SFX.quizWrong();
+      document.getElementById('quizFeedback').textContent = q.fun_fact || '';
+      setTimeout(() => { quizIdx++; renderQuizQuestion(); }, 1150);
+    }
+
+    function finishQuiz() {
+      clearInterval(quizTimerId);
+      const earned = quizScore * 15;
+      const coinsWon = quizScore * 10;
+      if (earned > 0) {
+        state.bonusXp = (state.bonusXp || 0) + earned;
+        state.coins = (state.coins || 0) + coinsWon;
+        saveState(); renderAll(); fireConfetti();
+      }
+      document.getElementById('quizBody').innerHTML = `
+        <div style="text-align:center;padding:12px 0;">
+          <div style="font-size:36px;margin-bottom:6px;">🧠✨</div>
+          <div style="font-size:19px;font-weight:900;">${quizScore} / ${quizQuestions.length} Correct!</div>
+          <div style="font-size:13.5px;color:#fde68a;margin:6px 0 16px;">+${earned} XP &amp; +${coinsWon} 🪙 earned</div>
+          <div style="display:flex;justify-content:center;gap:8px;">
+            <button class="mini-btn accent" onclick="openQuizModal()">🔄 Play Again</button>
+            <button class="go-btn" onclick="closeQuizModal()">Done</button>
+          </div>
+        </div>`;
+    }
+
+    function closeQuizModal() { clearInterval(quizTimerId); document.getElementById('quizModal').classList.remove('open'); }
+
+    // --- Downloadable Wrapped PNG ---
+    function downloadWrappedPng() {
+      const day = state.days[state.activeDay];
+      if (!day) { showToast('Organize your day or load the Demo first!', true); return; }
+      const stats = computeGlobalStats();
+      const tasks = day.tasks || [];
+      const done = tasks.filter(t => t.done).length;
+      const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+      const foods = (day.food_log || []).map(f => `${f.emoji || '🍽️'} ${f.item}`).slice(0, 4).join('  ·  ') || 'No meals logged';
+      const spark = day.til_spark && day.til_spark.takeaway ? `💡 ${day.til_spark.topic}: ${day.til_spark.takeaway}` : '💡 Keep collecting daily sparks!';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080; canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      grad.addColorStop(0, '#1e1045'); grad.addColorStop(0.5, '#1e3a8a'); grad.addColorStop(1, '#0e7490');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1350);
+
+      ctx.fillStyle = 'rgba(10,14,34,0.68)';
+      roundRect(ctx, 70, 70, 940, 1210, 44); ctx.fill();
+      ctx.strokeStyle = 'rgba(165,243,252,0.35)'; ctx.lineWidth = 3; ctx.stroke();
+
+      ctx.fillStyle = '#a5f3fc'; ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.fillText('🍙 DAYBENTO · DAILY EFFORT WRAPPED', 120, 155);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.fillText(day.date, 810, 155);
+
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 132px Inter, sans-serif';
+      ctx.fillText(`${pct}%`, 120, 330);
+      ctx.font = '92px sans-serif'; ctx.fillText(day.mood_emoji || '✨', 840, 315);
+
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 34px Inter, sans-serif';
+      ctx.fillText(`${day.mood_label || 'Balanced'} · ${(day.energy_level || 'medium').toUpperCase()} ENERGY`, 120, 395);
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '28px Inter, sans-serif';
+      wrapText(ctx, day.journal_summary || '', 120, 465, 840, 40);
+
+      [
+        { val: `${done}/${tasks.length}`, lbl: 'TASKS WON' },
+        { val: `${stats.totalXp} XP`, lbl: `MOCHI LV ${stats.level}` },
+        { val: `${stats.streak}d 🔥`, lbl: 'STREAK' }
+      ].forEach((sc, i) => {
+        const x = 120 + i * 290;
+        ctx.fillStyle = 'rgba(18,24,54,0.82)';
+        roundRect(ctx, x, 610, 265, 155, 26); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '900 44px Inter, sans-serif'; ctx.fillText(sc.val, x + 28, 688);
+        ctx.fillStyle = '#a5f3fc'; ctx.font = 'bold 20px Inter, sans-serif'; ctx.fillText(sc.lbl, x + 28, 732);
+      });
+
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.fillText("TODAY'S FUEL", 120, 845);
+      ctx.fillStyle = '#fff'; ctx.font = '28px Inter, sans-serif'; wrapText(ctx, foods, 120, 895, 840, 38);
+
+      ctx.fillStyle = 'rgba(251,191,36,0.16)'; roundRect(ctx, 120, 995, 840, 175, 26); ctx.fill();
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px Inter, sans-serif'; wrapText(ctx, spark, 152, 1058, 775, 38);
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText('Built for JustBuildLah with Gemini 4 · Stateless & Private', 120, 1235);
+
+      const a = document.createElement('a');
+      a.download = `daybento-effort-${day.date}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('📸 Downloaded Effort Card PNG!');
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxW, lineH) {
+      const words = String(text || '').split(/\s+/);
+      let line = '', row = 0;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, y + row * lineH); line = w; row++;
+          if (row >= 3) break;
+        } else line = test;
+      }
+      if (line && row < 3) ctx.fillText(line, x, y + row * lineH);
+    }
+
+    // --- Knowledge Jar Modal ---
+    function openJarModal() {
+      const entries = getAllSparks();
+      const list = document.getElementById('jarList');
+      list.innerHTML = entries.length
+        ? entries.map(e => `
+            <div class="jar-row">
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <strong style="color:#fde68a;font-size:13.5px;">${escapeHtml(e.spark.topic)}</strong>
+                <span class="tpill">${escapeHtml(formatDayLabel(e.date))}</span>
+              </div>
+              <div style="font-size:12.5px;color:#e2e8f0;">${escapeHtml(e.spark.takeaway)}</div>
+            </div>`).join('')
+        : '<div class="empty-note">No sparks yet—mention "learned ..." in your check-in!</div>';
+      document.getElementById('jarModal').classList.add('open');
+    }
+    function closeJarModal() { document.getElementById('jarModal').classList.remove('open'); }
+
+    // --- Demo & Data Portability (Demo Days Marked is_demo: true!) ---
+    function loadSampleDemo() {
+      const d0 = todayKey(0), d1 = todayKey(-1), d2 = todayKey(-2), d3 = todayKey(-3), d4 = todayKey(-4);
+      state.days[d4] = {
+        date: d4, is_demo: true, tone: 'calm',
+        journal_summary: 'Chill planning day—hydrated well and mapped out hackathon ideas.',
+        mood_label: 'Calm', mood_emoji: '😌', energy_level: 'medium',
+        food_log: [
+          { meal_slot: 'breakfast', item: 'Oat Latte', emoji: '☕', vibe_tag: 'light' },
+          { meal_slot: 'dinner', item: 'Ramen', emoji: '🍜', vibe_tag: 'comfort' }
+        ],
+        til_spark: { topic: 'Stateless Design', takeaway: 'Keeping containers stateless lets Cloud Run scale to zero cleanly.', category: 'cloud' },
+        quest_title: 'Idea Spark Quest', encouragement: 'Small seeds grow fast!',
+        tasks: [
+          { id: 'd0a', title: 'Brainstorm hackathon concept', bucket: 'must_do', category: 'hackathon', est_minutes: 20, first_tiny_step: 'List 3 daily pain points.', xp: 25, done: true, split: null },
+          { id: 'd0b', title: 'Read workshop guide', bucket: 'quick_win', category: 'study', est_minutes: 10, first_tiny_step: 'Skim Cloud Run rules.', xp: 20, done: false, split: null }
+        ]
+      };
+      state.days[d3] = {
+        date: d3, is_demo: true, tone: 'coach',
+        journal_summary: 'Strong focus session with balanced meals and rapid prototyping.',
+        mood_label: 'Energized', mood_emoji: '🔥', energy_level: 'high',
+        food_log: [
+          { meal_slot: 'breakfast', item: 'Avocado Toast', emoji: '🥑', vibe_tag: 'balanced' },
+          { meal_slot: 'lunch', item: 'Teriyaki Chicken', emoji: '🍱', vibe_tag: 'fuel' },
+          { meal_slot: 'snack', item: 'Apple', emoji: '🍎', vibe_tag: 'fresh' }
+        ],
+        til_spark: { topic: 'Web Audio API', takeaway: 'Synthesizing UI chimes with OscillatorNode needs zero MP3 files.', category: 'tech' },
+        quest_title: 'Momentum Builder', encouragement: 'Great balance of fuel and output!',
+        tasks: [
+          { id: 'd0c', title: 'Wire up FastAPI skeleton', bucket: 'must_do', category: 'tech', est_minutes: 20, first_tiny_step: 'Create main.py and /healthz.', xp: 35, done: true, split: null },
+          { id: 'd0d', title: 'Take 15-min walk break', bucket: 'quick_win', category: 'health', est_minutes: 15, first_tiny_step: 'Step outside for fresh air.', xp: 20, done: true, split: null }
+        ]
+      };
+      state.days[d2] = {
+        date: d2, is_demo: true, tone: 'playful',
+        journal_summary: 'High-energy build day fueled by poke bowl and crisp Bento UI sketches.',
+        mood_label: 'Creative Flow', mood_emoji: '🚀', energy_level: 'high',
+        food_log: [
+          { meal_slot: 'drink', item: 'Iced Americano', emoji: '☕', vibe_tag: 'caffeine' },
+          { meal_slot: 'lunch', item: 'Salmon Poke', emoji: '🥗', vibe_tag: 'balanced' }
+        ],
+        til_spark: { topic: 'Glassmorphism Depth', takeaway: 'Hairline borders + backdrop-filter blur give clean depth without heavy shadows.', category: 'design' },
+        quest_title: 'Prototype Forge Quest', encouragement: 'Riding that creative wave!',
+        tasks: [
+          { id: 'd1', title: 'Sketch DayBento layout', bucket: 'must_do', category: 'design', est_minutes: 20, first_tiny_step: 'Draw 4 Bento tiles.', xp: 30, done: true, split: null },
+          { id: 'd2', title: 'Verify /healthz route', bucket: 'quick_win', category: 'tech', est_minutes: 10, first_tiny_step: 'Curl localhost:8080/healthz.', xp: 20, done: true, split: null }
+        ]
+      };
+      state.days[d1] = {
+        date: d1, is_demo: true, tone: 'calm',
+        journal_summary: 'Steady prep locking down structured Gemini outputs and Cloud Run rules.',
+        mood_label: 'Calm Focus', mood_emoji: '🌿', energy_level: 'medium',
+        food_log: [
+          { meal_slot: 'breakfast', item: 'Kaya Toast', emoji: '🍞', vibe_tag: 'classic' },
+          { meal_slot: 'drink', item: 'Teh Peng', emoji: '🧋', vibe_tag: 'comfort' }
+        ],
+        til_spark: { topic: 'Typed Gemini JSON', takeaway: 'Passing a Pydantic model to response_schema enforces strict typed JSON from google-genai.', category: 'tech' },
+        quest_title: 'Cloud Readiness Ritual', encouragement: 'Clean foundations = calm demo.',
+        tasks: [
+          { id: 'd3', title: 'Add GEMINI.md & Dockerfile', bucket: 'must_do', category: 'cloud', est_minutes: 15, first_tiny_step: 'Check 0.0.0.0:${PORT:-8080}.', xp: 35, done: true, split: null },
+          { id: 'd4', title: 'Store key in Secret Manager', bucket: 'quick_win', category: 'cloud', est_minutes: 10, first_tiny_step: 'Create gemini-api-key secret.', xp: 25, done: true, split: null }
+        ]
+      };
+      state.days[d0] = {
+        date: d0, is_demo: true, tone: 'playful',
+        journal_summary: 'Hackathon sprint fueled by kopi & chicken rice—ready to ship to Cloud Run!',
+        mood_label: 'Locked In', mood_emoji: '⚡', energy_level: 'low',
+        food_log: [
+          { meal_slot: 'drink', item: 'Kopi O', emoji: '☕', vibe_tag: 'caffeine' },
+          { meal_slot: 'lunch', item: 'Chicken Rice', emoji: '🍗', vibe_tag: 'fuel' }
+        ],
+        til_spark: { topic: 'Stateless Cloud Run', takeaway: 'Cloud Run containers must bind 0.0.0.0:$PORT and keep user state outside local container disk.', category: 'cloud' },
+        quest_title: 'JustBuildLah Ship-It Sprint', encouragement: 'Low energy? Knock out one Quick Win first!',
+        tasks: [
+          { id: 'd5', title: 'Drink a full glass of water', bucket: 'quick_win', category: 'health', est_minutes: 2, first_tiny_step: 'Take 5 sips right now.', xp: 15, done: true, split: null },
+          { id: 'd6', title: 'Deploy DayBento to Cloud Run', bucket: 'must_do', category: 'hackathon', est_minutes: 15, first_tiny_step: 'Run gcloud builds submit.', xp: 50, done: false, split: null },
+          { id: 'd7', title: 'Practice 90-second live pitch', bucket: 'must_do', category: 'hackathon', est_minutes: 10, first_tiny_step: 'Rehearse Voice → Bento → Wheel → PNG.', xp: 35, done: false, split: null },
+          { id: 'd8', title: 'Record 30s backup clip', bucket: 'later', category: 'hackathon', est_minutes: 8, first_tiny_step: 'Start screen recording.', xp: 20, done: false, split: null }
+        ]
+      };
+      state.activeDay = d0;
+      state.coins = Math.max(state.coins || 0, 60);
+      saveState(); renderAll();
+      showToast('✨ Demo loaded (+60 🪙 to try the Mochi Boutique!)');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `daybento-backup-${todayKey(0)}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('⬇️ Exported JSON backup');
+    }
+
+    function importJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!parsed || typeof parsed.days !== 'object') throw new Error('Invalid JSON');
+          state = { activeDay: parsed.activeDay || todayKey(0), days: parsed.days, bonusXp: parsed.bonusXp || 0 };
+          saveState(); renderAll(); showToast('⬆️ Imported backup!');
+        } catch (err) { showToast('Import failed: ' + err.message, true); }
+      };
+      r.readAsText(file);
+    }
+
+    function clearLocalData() {
+      if (!confirm('Clear all local DayBento data in this browser?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { activeDay: todayKey(0), days: {}, bonusXp: 0 };
+      stopSprint(); stopMiniGame(); renderAll();
+      showToast('Cleared browser data.');
+    }
+
+    function computeGlobalStats() {
+      let totalXp = state.bonusXp || 0, jarCount = 0, streak = 0;
+      Object.keys(state.days).forEach(k => {
+        const d = state.days[k]; if (!d) return;
+        (d.tasks || []).filter(t => t.done).forEach(t => totalXp += (t.xp || 15));
+        if (d.til_spark && d.til_spark.takeaway) jarCount++;
+        if ((d.tasks && d.tasks.length) || (d.food_log && d.food_log.length) || d.til_spark) streak++;
+      });
+      return { totalXp, level: Math.floor(totalXp / 100) + 1, jarCount, streak };
+    }
+
+    function renderAll() {
+      const stats = computeGlobalStats();
+      if (stats.level > (state.lastAwardedLevel || 1)) {
+        const gained = (stats.level - (state.lastAwardedLevel || 1)) * 30;
+        state.lastAwardedLevel = stats.level;
+        state.coins = (state.coins || 0) + gained;
+        saveState();
+        SFX.levelUp();
+        fireConfetti();
+        showToast(`🎉 Level Up! Mochi hit Lv ${stats.level} (+${gained} 🪙!)`);
+      }
+      document.getElementById('streakChip').textContent = `🔥 ${stats.streak}d`;
+      document.getElementById('levelChip').textContent = `⭐ Lv ${stats.level} · ${stats.totalXp} XP`;
+      document.getElementById('coinChip').textContent = `🪙 ${state.coins || 0}`;
+      document.getElementById('jarChip').textContent = `💡 ${stats.jarCount}`;
+
+      const keys = Array.from(new Set([todayKey(0), ...Object.keys(state.days)])).sort().reverse().slice(0, 7);
+      document.getElementById('dayStrip').innerHTML = keys.map(k => {
+        const d = state.days[k];
+        return `<button class="day-pill ${k === state.activeDay ? 'active' : ''}" onclick="selectDay('${escapeHtml(k)}')">${escapeHtml(d && d.mood_emoji ? d.mood_emoji : '📅')} ${escapeHtml(formatDayLabel(k))}</button>`;
+      }).join('');
+
+      const day = state.days[state.activeDay];
+      const theme = getDailyTheme(state.activeDay);
+      document.getElementById('dailyThemeBadge').textContent = `🎨 ${theme.name}`;
+      const heroTile = document.querySelector('.hero-tile');
+      if (heroTile) heroTile.style.background = theme.grad;
+      renderBuddy(stats, day);
+      drawWheel();
+
+      if (!day) {
+        document.getElementById('welcomeState').style.display = 'block';
+        document.getElementById('dayContent').style.display = 'none';
+        document.getElementById('posterDate').textContent = formatDayLabel(state.activeDay).toUpperCase();
+        document.getElementById('posterPct').textContent = '0%';
+        document.getElementById('posterMood').textContent = 'Start your day ✨';
+        document.getElementById('posterFuelEmojis').textContent = '🍙';
+        document.getElementById('posterWins').textContent = '0/0';
+        document.getElementById('posterXp').textContent = stats.totalXp;
+        document.getElementById('posterStreak').textContent = `${stats.streak}d`;
+        document.getElementById('posterSpark').textContent = '💡 Capture a daily spark to feature it here.';
+        return;
+      }
+
+      document.getElementById('welcomeState').style.display = 'none';
+      document.getElementById('dayContent').style.display = 'flex';
+
+      const tasks = day.tasks || [];
+      const doneCount = tasks.filter(t => t.done).length;
+      const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+      const totalDayXp = tasks.reduce((s, t) => s + (t.xp || 15), 0);
+      const earnedDayXp = tasks.filter(t => t.done).reduce((s, t) => s + (t.xp || 15), 0);
+
+      document.getElementById('moodEmoji').textContent = day.mood_emoji || '✨';
+      document.getElementById('effortPct').textContent = `${pct}%`;
+      document.getElementById('effortArc').style.strokeDashoffset = String(251.3 - (251.3 * pct) / 100);
+      document.getElementById('moodBadge').textContent = day.mood_label || 'Balanced';
+      const energy = day.energy_level || 'medium';
+      const eEl = document.getElementById('energyBadge');
+      eEl.textContent = `⚡ ${energy.charAt(0).toUpperCase() + energy.slice(1)}`;
+      eEl.className = `chip-badge energy-${energy}`;
+      document.getElementById('dailyXpBadge').textContent = `${earnedDayXp}/${totalDayXp} XP`;
+      document.getElementById('summaryText').textContent = day.journal_summary || '';
+      document.getElementById('questLine').textContent = `🏆 ${day.quest_title || 'Daily Quest'} — ${day.encouragement || ''}`;
+      const wildEl = document.getElementById('wildcardDisplay');
+      if (wildEl) {
+        wildEl.innerHTML = day.wildcard && day.wildcard.answer
+          ? `<div class="wildcard-pill">🎲 ${escapeHtml(day.wildcard.prompt)} <strong>${escapeHtml(day.wildcard.answer)}</strong></div>`
+          : '';
+      }
+
+      // Fuel pills with 1-click delete!
+      const foods = day.food_log || [];
+      document.getElementById('foodList').innerHTML = foods.length
+        ? foods.map((f, idx) => `
+            <div class="fuel-chip">
+              <span>${escapeHtml(f.emoji || '🍽️')}</span>
+              <span>${escapeHtml(f.item)}</span>
+              <span class="fuel-tag">${escapeHtml(f.meal_slot)}</span>
+              <button class="del-x" onclick="removeFood(${idx})" title="Remove">×</button>
+            </div>`).join('')
+        : '<div class="empty-note">No food logged yet—tap + Log or mention what you ate.</div>';
+
+      // TIL Spark with 1-click clear
+      document.getElementById('tilContent').innerHTML = (day.til_spark && day.til_spark.takeaway)
+        ? `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+             <div>
+               <div class="til-topic">${escapeHtml(day.til_spark.topic)}</div>
+               <div class="til-text">${escapeHtml(day.til_spark.takeaway)}</div>
+             </div>
+             <button class="del-x" onclick="clearTil()" title="Clear spark">×</button>
+           </div>`
+        : '<div class="empty-note">Mention "learned ..." or tap + to collect a spark.</div>';
+
+      // Action board with clickable bucket cycle & delete!
+      const visible = activeFilter === 'all' ? tasks : tasks.filter(t => t.bucket === activeFilter);
+      const ordered = [...visible].sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        if (energy === 'low') {
+          const rank = { quick_win: 0, must_do: 1, later: 2 };
+          return (rank[a.bucket] ?? 9) - (rank[b.bucket] ?? 9);
+        }
+        return 0;
+      });
+
+      const bLabel = { must_do: '🎯 Must-Do', quick_win: '⚡ Quick Win', later: '🌙 Later' };
+      document.getElementById('actionBoard').innerHTML = ordered.length
+        ? ordered.map(t => `
+            <div class="task-row ${t.done ? 'done' : ''}">
+              <div class="task-top">
+                <button class="chk" onclick="toggleTask('${escapeHtml(t.id)}')" aria-label="Toggle">${t.done ? '✓' : ''}</button>
+                <div class="task-main">
+                  <div class="task-name">${escapeHtml(t.title)}</div>
+                  <div class="task-pills">
+                    <button class="tpill bucket-btn" onclick="cycleBucket('${escapeHtml(t.id)}')" title="Click to switch bucket">${bLabel[t.bucket] || '• Task'}</button>
+                    <span class="tpill">#${escapeHtml(t.category || 'task')}</span>
+                    <span class="tpill">⏱ ${escapeHtml(t.est_minutes || 10)}m</span>
+                    <span class="tpill xp">+${escapeHtml(t.xp || 15)} XP</span>
+                  </div>
+                  ${t.split ? `
+                    <div class="micro-box">
+                      <div style="color:#fde68a;font-weight:700;">⚡ ${escapeHtml(t.split.two_min_starter)}</div>
+                      ${(t.split.micro_steps || []).map((ms, idx) => `
+                        <div class="micro-step ${ms.done ? 'checked' : ''}" onclick="toggleMicroStep('${escapeHtml(t.id)}', ${idx})">
+                          <span>${ms.done ? '☑' : '☐'}</span><span>${escapeHtml(ms.text)}</span>
+                        </div>`).join('')}
+                    </div>` : ''}
+                </div>
+                <div style="display:flex;gap:5px;align-items:center;">
+                  <button class="mini-btn accent" data-split-id="${escapeHtml(t.id)}" onclick="breakDownTask('${escapeHtml(t.id)}')" title="Break into 2-min steps">🪄</button>
+                  <button class="del-x" onclick="removeTask('${escapeHtml(t.id)}')" title="Delete task">×</button>
+                </div>
+              </div>
+            </div>`).join('')
+        : '<div class="empty-note">No tasks in this view.</div>';
+
+      // Wrapped Effort Card
+      document.getElementById('posterDate').textContent = formatDayLabel(day.date).toUpperCase();
+      document.getElementById('posterPct').textContent = `${pct}%`;
+      document.getElementById('posterMood').textContent = `${day.mood_emoji || '✨'} ${day.mood_label || 'Balanced'}`;
+      document.getElementById('posterFuelEmojis').textContent = foods.length ? foods.map(f => f.emoji || '🍽️').slice(0, 4).join('') : '🍙';
+      document.getElementById('posterWins').textContent = `${doneCount}/${tasks.length}`;
+      document.getElementById('posterXp').textContent = stats.totalXp;
+      document.getElementById('posterStreak').textContent = `${stats.streak}d`;
+      document.getElementById('posterSpark').textContent = (day.til_spark && day.til_spark.takeaway)
+        ? `💡 ${day.til_spark.topic}: ${day.til_spark.takeaway}`
+        : `🏆 ${day.quest_title || 'Keep stacking tiny wins!'}`;
+
+      renderInsights();
+    }
+
+    // --- Mochi Progress, Mood & Health Visualizer (7-Day Graph + Monthly Consolidation) ---
+    function setInsightsTab(tab) {
+      SFX.tap();
+      insightsTab = tab;
+      document.getElementById('tab7dBtn').classList.toggle('active', tab === '7d');
+      document.getElementById('tabMonthBtn').classList.toggle('active', tab === 'month');
+      document.getElementById('insights7dBox').style.display = tab === '7d' ? 'block' : 'none';
+      document.getElementById('insightsMonthBox').style.display = tab === 'month' ? 'block' : 'none';
+      renderInsights();
+    }
+
+    function shiftInsightsMonth(delta) {
+      SFX.tap();
+      insightsMonthDate = new Date(insightsMonthDate.getFullYear(), insightsMonthDate.getMonth() + delta, 1);
+      renderInsights();
+    }
+
+    function computeDayScores(day) {
+      if (!day) return { progress: 0, health: 0, mood: '', hasData: false, wins: 0, total: 0, foods: 0, hasSpark: false };
+      const tasks = day.tasks || [];
+      const wins = tasks.filter(t => t.done).length;
+      const progress = tasks.length ? Math.round((wins / tasks.length) * 100) : 0;
+      const foods = (day.food_log || []).length;
+      const energyBonus = day.energy_level === 'high' ? 35 : day.energy_level === 'medium' ? 25 : 15;
+      const health = Math.min(100, foods * 25 + energyBonus);
+      const hasSpark = Boolean(day.til_spark && day.til_spark.takeaway);
+      const hasData = Boolean(tasks.length || foods || hasSpark || day.journal_summary);
+      return { progress, health: hasData ? health : 0, mood: day.mood_emoji || '✨', hasData, wins, total: tasks.length, foods, hasSpark };
+    }
+
+    function renderInsights() {
+      // 1) Past 7 Days SVG Chart
+      const days7 = [];
+      for (let off = -6; off <= 0; off++) {
+        const k = todayKey(off);
+        days7.push({ key: k, label: off === 0 ? 'Today' : formatDayLabel(k).split(',')[0], ...computeDayScores(state.days[k]) });
+      }
+      const W = 520, H = 162, padL = 28, padR = 22, padT = 30, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xAt = (i) => padL + (i / 6) * plotW;
+      const yAt = (v) => padT + plotH - (Math.max(0, Math.min(100, v)) / 100) * plotH;
+
+      const progPts = days7.map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.progress).toFixed(1)}`).join(' ');
+      const healthPts = days7.map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.health).toFixed(1)}`).join(' ');
+      const progArea = `${padL},${padT + plotH} ${progPts} ${xAt(6).toFixed(1)},${padT + plotH}`;
+
+      const gridLines = [0, 50, 100].map(v => `
+        <line x1="${padL}" y1="${yAt(v)}" x2="${W - padR}" y2="${yAt(v)}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+        <text x="${padL - 5}" y="${yAt(v) + 3}" text-anchor="end" font-size="9" fill="#7c8aa8">${v}</text>
+      `).join('');
+
+      const nodes = days7.map((d, i) => {
+        const x = xAt(i), yp = yAt(d.progress), yh = yAt(d.health);
+        return `
+          <g style="cursor:pointer;" onclick="selectDay('${escapeHtml(d.key)}')">
+            <circle cx="${x}" cy="${yh}" r="4" fill="#34d399" stroke="#060918" stroke-width="1.5"/>
+            <circle cx="${x}" cy="${yp}" r="5" fill="#22d3ee" stroke="#fff" stroke-width="1.5"/>
+            ${d.hasData ? `<text x="${x}" y="${Math.min(yp, yh) - 10}" text-anchor="middle" font-size="13">${escapeHtml(d.mood)}</text>` : ''}
+            <text x="${x}" y="${H - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="${d.key === state.activeDay ? '#fde68a' : '#94a3b8'}">${escapeHtml(d.label)}</text>
+          </g>`;
+      }).join('');
+
+      const chartEl = document.getElementById('sevenDayChart');
+      if (chartEl) {
+        chartEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;">
+            <defs>
+              <linearGradient id="progFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            ${gridLines}
+            <polygon points="${progArea}" fill="url(#progFill)"/>
+            <polyline fill="none" stroke="#34d399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" points="${healthPts}"/>
+            <polyline fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${progPts}"/>
+            ${nodes}
+          </svg>`;
+      }
+
+      // 2) Monthly Consolidation Heatmap + KPIs
+      const yr = insightsMonthDate.getFullYear(), mo = insightsMonthDate.getMonth();
+      const monthName = insightsMonthDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      const labelEl = document.getElementById('monthLabel');
+      if (labelEl) labelEl.textContent = monthName;
+
+      const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+      const firstDow = new Date(yr, mo, 1).getDay();
+      let activeDays = 0, sumProg = 0, totalWins = 0, totalFoods = 0, totalSparks = 0;
+
+      const cells = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="cal-head">${d}</div>`);
+      for (let b = 0; b < firstDow; b++) cells.push('<div></div>');
+
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const key = `${yr}-${String(mo + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+        const sc = computeDayScores(state.days[key]);
+        let lvl = '';
+        if (sc.hasData) {
+          activeDays++; sumProg += sc.progress; totalWins += sc.wins; totalFoods += sc.foods;
+          if (sc.hasSpark) totalSparks++;
+          lvl = sc.progress >= 75 ? 'lvl-3' : sc.progress >= 35 ? 'lvl-2' : 'lvl-1';
+        }
+        const sel = key === state.activeDay ? 'selected' : '';
+        cells.push(`
+          <div class="cal-cell ${lvl} ${sel}" onclick="selectDay('${key}')" title="${key}: ${sc.progress}% progress · ${sc.foods} fuel">
+            <span>${dayNum}</span>
+            <span style="font-size:12px;line-height:1;">${sc.hasData ? escapeHtml(sc.mood) : ''}</span>
+          </div>`);
+      }
+
+      const avgProg = activeDays ? Math.round(sumProg / activeDays) : 0;
+      const kpisEl = document.getElementById('monthKpis');
+      if (kpisEl) {
+        kpisEl.innerHTML = `
+          <div class="mkpi"><div class="mkpi-val">${avgProg}%</div><div class="mkpi-lbl">Avg Progress</div></div>
+          <div class="mkpi"><div class="mkpi-val">${totalWins}</div><div class="mkpi-lbl">Tasks Won</div></div>
+          <div class="mkpi"><div class="mkpi-val">${totalFoods}</div><div class="mkpi-lbl">Fuel Logs</div></div>
+          <div class="mkpi"><div class="mkpi-val">${totalSparks}</div><div class="mkpi-lbl">Sparks</div></div>
+        `;
+      }
+      const gridEl = document.getElementById('monthGrid');
+      if (gridEl) gridEl.innerHTML = cells.join('');
+    }
+
+    function fireConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = ['#ec4899', '#8b5cf6', '#22d3ee', '#34d399', '#fbbf24', '#fb7185'];
+      const pts = Array.from({ length: 48 }, () => ({
+        x: c.width * (0.25 + Math.random() * 0.5), y: c.height * 0.42,
+        vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 10 - 3,
+        s: Math.random() * 6 + 4, col: cols[Math.floor(Math.random() * cols.length)],
+        life: 55 + Math.random() * 25
+      }));
+      let f = 0;
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        let alive = false;
+        pts.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.life--;
+          ctx.globalAlpha = Math.max(0, p.life / 65);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(p.x, p.y, p.s, p.s * 0.65);
+        });
+        if (alive && ++f < 90) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
